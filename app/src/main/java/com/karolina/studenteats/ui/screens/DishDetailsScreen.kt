@@ -1,9 +1,11 @@
 package com.karolina.studenteats.ui.screens
 
+import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
@@ -14,23 +16,33 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.karolina.studenteats.ui.icons.AppIcons
 import com.karolina.studenteats.ui.model.Dish
+import com.karolina.studenteats.ui.model.DishCategory
+import com.karolina.studenteats.ui.model.MenuRepository
+import com.karolina.studenteats.ui.model.UserReviewItem
 import com.karolina.studenteats.ui.theme.BackgroundWhite
 import com.karolina.studenteats.ui.theme.ErrorRed
 import com.karolina.studenteats.ui.theme.OnPrimaryWhite
@@ -41,178 +53,447 @@ import com.karolina.studenteats.ui.theme.SurfaceHighlightGreen
 import com.karolina.studenteats.ui.theme.TextPrimary
 import com.karolina.studenteats.ui.theme.TextSecondary
 
+/**
+ * Ekran podrzędny E2 – „Szczegóły dania”.
+ * Pobiera danie z MenuRepository wyłącznie na podstawie przekazanego parametru dishId (z trasy "dish/{id}"),
+ * dzięki czemu po obróceniu ekranu nadal wyświetla dokładnie to samo danie.
+ */
 @Composable
 fun DishDetailsScreen(
-    dish: Dish,
-    onAddRatingClick: () -> Unit,
-    modifier: Modifier = Modifier
+    dishId: Int,
+    userReviews: List<UserReviewItem>,
+    userAllergens: Set<String>,
+    onRateDishClick: (Int) -> Unit,
+    modifier: Modifier = Modifier,
+    dataVersion: Int = 0,
 ) {
+    val context = LocalContext.current
+
+    // Pobieramy obiekt dania na podstawie samego identyfikatora id
+    val dish = remember(dishId, dataVersion) {
+        MenuRepository.getDishById(context, dishId)
+    }
+
+    // Zabezpieczenie na wypadek nieprawidłowego identyfikatora
+    if (dish == null) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = modifier
+                .fillMaxSize()
+                .padding(24.dp),
+        ) {
+            Text(
+                text = "Nie znaleziono wybranego dania.",
+                style = MaterialTheme.typography.titleMedium,
+                color = TextSecondary,
+            )
+        }
+        return
+    }
+
+    // Sprawdzamy, czy danie zawiera którykolwiek z alergenów zaznaczonych w profilu studenta
+    val conflictingAllergens = mutableListOf<String>()
+    for (allergen in dish.allergens) {
+        if (userAllergens.contains(allergen)) {
+            conflictingAllergens.add(allergen)
+        }
+    }
+
+    // Pobieramy komentarze (opinie użytkownika + przykładowe komentarze innych studentów)
+    val dishComments = remember(dish, userReviews) {
+        MenuRepository.getSampleCommentsForDish(dish, userReviews)
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        // Placeholder zdjęcia dania (szkielet E2)
-        Surface(
-            color = SurfaceHighlightGreen,
-            shape = RoundedCornerShape(12.dp),
-            border = BorderStroke(1.dp, OutlineSubtle),
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(150.dp)
-        ) {
-            Box(contentAlignment = Alignment.Center) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                    Icon(
-                        imageVector = AppIcons.Restaurant,
-                        contentDescription = "Zdjęcie dania ${dish.name}",
-                        tint = PrimaryGreen,
-                        modifier = Modifier.size(40.dp)
-                    )
-                    Spacer(modifier = Modifier.height(6.dp))
-                    Text(
-                        text = "Miejsce na zdjęcie dania (szkielet E2)",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = TextSecondary
-                    )
-                }
-            }
+        // 1. Sekcja zdjęcia / banera wizualnego (z obsługą przypadku brzegowego zdjecie == null)
+        if (dish.photo == null) {
+            MissingDishPhotoCard()
+        } else {
+            DishVisualBanner(dish = dish)
         }
 
-        // Nazwa, cena, ocena i oznaczenie WEGE
+        // 2. Dodatkowy alert ostrzegawczy, jeśli danie zawiera alergen z profilu użytkownika
+        if (conflictingAllergens.isNotEmpty()) {
+            ProfileAllergenWarningCard(conflictingAllergens = conflictingAllergens)
+        }
+
+        // 3. Pełna nazwa dania (zawijana do wielu linii) oraz cena po prawej stronie
         Row(
             verticalAlignment = Alignment.Top,
             horizontalArrangement = Arrangement.SpaceBetween,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth(),
         ) {
             Text(
                 text = dish.name,
                 style = MaterialTheme.typography.headlineSmall,
                 color = TextPrimary,
-                modifier = Modifier.weight(1f)
+                modifier = Modifier.weight(1f),
             )
-            Spacer(modifier = Modifier.width(8.dp))
+            Spacer(modifier = Modifier.width(12.dp))
             Text(
                 text = dish.formattedPrice,
                 style = MaterialTheme.typography.headlineSmall,
-                color = PrimaryGreen
+                color = PrimaryGreen,
+                softWrap = false,
+                maxLines = 1,
             )
         }
 
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        // 4. Podsumowanie: średnia ocena, kaloryczność (kcal) i plakietka WEGE
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                    imageVector = AppIcons.StarFilled,
+                    painter = painterResource(id = AppIcons.StarFilled),
                     contentDescription = "Średnia ocena użytkowników",
                     tint = StarAmber,
-                    modifier = Modifier.size(18.dp)
+                    modifier = Modifier.size(18.dp),
                 )
                 Spacer(modifier = Modifier.width(4.dp))
                 Text(
                     text = dish.formattedRating,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TextPrimary
+                    color = TextPrimary,
                 )
             }
+
             Text(
                 text = "• ${dish.kcal} kcal",
                 style = MaterialTheme.typography.bodyMedium,
-                color = TextSecondary
+                color = TextSecondary,
             )
+
             if (dish.isWege) {
                 WegeBadge()
             }
         }
 
-        // Placeholder składu i alergenów (kodowanie redundantne: ikona + tekst + kolor #B3261E)
-        Card(
-            shape = RoundedCornerShape(12.dp),
-            colors = CardDefaults.cardColors(containerColor = BackgroundWhite),
-            border = BorderStroke(1.dp, OutlineSubtle),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(
-                modifier = Modifier.padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = "Składniki",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = TextPrimary
-                )
-                Text(
-                    text = dish.ingredients.joinToString(separator = ", "),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = TextSecondary
-                )
+        // 5. Karta ze składnikami dania
+        IngredientsCard(ingredients = dish.ingredients)
 
-                if (dish.allergens.isNotEmpty()) {
+        // 6. Wyróżniona karta z wykazem alergenów
+        AllergensCard(allergens = dish.allergens)
+
+        // 7. Sekcja z komentarzami studentów
+        StudentCommentsCard(comments = dishComments)
+
+        Spacer(modifier = Modifier.height(4.dp))
+
+        // 8. Główny, wyróżniony przycisk „Oceń danie” przechodzący do formularza E3
+        Button(
+            onClick = { onRateDishClick(dish.id) },
+            shape = RoundedCornerShape(12.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = OnPrimaryWhite,
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .defaultMinSize(minWidth = 48.dp, minHeight = 52.dp),
+        ) {
+            Text(
+                text = "Oceń danie",
+                style = MaterialTheme.typography.labelLarge,
+            )
+        }
+    }
+}
+
+/**
+ * Estetyczny baner wizualny dla dań posiadających przypisany klucz zdjęcia w menu.json.
+ * Wyświetla ikonę odpowiadającą kategorii posiłku oraz nazwę kategorii i dania.
+ */
+@Composable
+private fun DishVisualBanner(dish: Dish) {
+    Surface(
+        color = SurfaceHighlightGreen,
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(1.dp, PrimaryGreen.copy(alpha = 0.25f)),
+        modifier = Modifier
+            .fillMaxWidth()
+            .defaultMinSize(minHeight = 164.dp),
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(horizontal = 20.dp, vertical = 18.dp),
+        ) {
+            Surface(
+                shape = CircleShape,
+                color = BackgroundWhite,
+                border = BorderStroke(1.dp, OutlineSubtle),
+                modifier = Modifier.size(56.dp),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        painter = painterResource(id = getCategoryIconRes(dish.category)),
+                        contentDescription = "Ikona kategorii ${dish.category.jsonValue}",
+                        tint = PrimaryGreen,
+                        modifier = Modifier.size(30.dp),
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            Text(
+                text = dish.category.title,
+                style = MaterialTheme.typography.labelMedium,
+                color = PrimaryGreen,
+            )
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            Text(
+                text = dish.name,
+                style = MaterialTheme.typography.titleMedium,
+                color = TextPrimary,
+                textAlign = TextAlign.Center,
+                maxLines = 3,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+    }
+}
+
+/**
+ * Karta zastępcza wyświetlana w sytuacji, gdy w pliku menu.json pole "zdjecie" ma wartość null.
+ */
+@Composable
+private fun MissingDishPhotoCard() {
+    Surface(
+        color = BackgroundWhite,
+        shape = RoundedCornerShape(14.dp),
+        border = BorderStroke(1.dp, OutlineSubtle),
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(164.dp),
+    ) {
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(16.dp),
+        ) {
+            Surface(
+                shape = CircleShape,
+                color = SurfaceHighlightGreen,
+                modifier = Modifier.size(52.dp),
+            ) {
+                Box(contentAlignment = Alignment.Center) {
+                    Icon(
+                        painter = painterResource(id = AppIcons.ImageOff),
+                        contentDescription = "Brak zdjęcia dania",
+                        tint = TextSecondary,
+                        modifier = Modifier.size(26.dp),
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            Text(
+                text = "Brak zdjęcia dania",
+                style = MaterialTheme.typography.titleMedium,
+                color = TextSecondary,
+            )
+        }
+    }
+}
+
+/**
+ * Czerwona ramka ostrzegawcza informująca, że danie zawiera alergen wybrany przez studenta w zakładce „Profil”.
+ */
+@Composable
+private fun ProfileAllergenWarningCard(conflictingAllergens: List<String>) {
+    Card(
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(containerColor = BackgroundWhite),
+        border = BorderStroke(1.5.dp, ErrorRed),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.padding(12.dp),
+        ) {
+            Icon(
+                painter = painterResource(id = AppIcons.Warning),
+                contentDescription = "Ostrzeżenie o alergenach z profilu",
+                tint = ErrorRed,
+                modifier = Modifier.size(22.dp),
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = "UWAGA: zawiera ${conflictingAllergens.joinToString(", ")} (z Twoich preferencji)",
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = FontWeight.Bold,
+                color = ErrorRed,
+            )
+        }
+    }
+}
+
+/**
+ * Karta prezentująca listę składników wybranego posiłku.
+ */
+@Composable
+private fun IngredientsCard(ingredients: List<String>) {
+    Card(
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(containerColor = BackgroundWhite),
+        border = BorderStroke(1.dp, OutlineSubtle),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Text(
+                text = "Składniki",
+                style = MaterialTheme.typography.titleMedium,
+                color = TextPrimary,
+            )
+            Text(
+                text = ingredients.joinToString(separator = ", "),
+                style = MaterialTheme.typography.bodyMedium,
+                color = TextSecondary,
+            )
+        }
+    }
+}
+
+/**
+ * Wyróżniona sekcja alergenów – czerwone obramowanie i ikona ostrzeżenia zwracają uwagę alergików.
+ */
+@Composable
+private fun AllergensCard(allergens: List<String>) {
+    val hasAllergens = allergens.isNotEmpty()
+
+    Card(
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(containerColor = BackgroundWhite),
+        border = BorderStroke(
+            width = 1.dp,
+            color = if (hasAllergens) ErrorRed else OutlineSubtle,
+        ),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                if (hasAllergens) {
+                    Icon(
+                        painter = painterResource(id = AppIcons.Warning),
+                        contentDescription = "Wykaz alergenów",
+                        tint = ErrorRed,
+                        modifier = Modifier.size(20.dp),
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                }
+                Text(
+                    text = "Alergeny",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = if (hasAllergens) ErrorRed else TextPrimary,
+                )
+            }
+
+            val allergensDescription = if (hasAllergens) {
+                allergens.joinToString(separator = ", ")
+            } else {
+                "Brak alergenów z listy głównych alergenów pokarmowych."
+            }
+
+            Text(
+                text = allergensDescription,
+                style = MaterialTheme.typography.bodyMedium,
+                fontWeight = if (hasAllergens) FontWeight.SemiBold else FontWeight.Normal,
+                color = if (hasAllergens) ErrorRed else TextSecondary,
+            )
+        }
+    }
+}
+
+/**
+ * Karta wyświetlająca listę komentarzy wystawionych temu daniu przez studentów.
+ */
+@Composable
+private fun StudentCommentsCard(comments: List<UserReviewItem>) {
+    Card(
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(containerColor = BackgroundWhite),
+        border = BorderStroke(1.dp, OutlineSubtle),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Column(
+            modifier = Modifier.padding(14.dp),
+            verticalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            Text(
+                text = "Komentarze studentów",
+                style = MaterialTheme.typography.titleMedium,
+                color = TextPrimary,
+            )
+
+            for (index in comments.indices) {
+                val review = comments[index]
+
+                if (index > 0) {
+                    HorizontalDivider(color = OutlineSubtle, thickness = 1.dp)
+                }
+
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(
-                            imageVector = AppIcons.Warning,
-                            contentDescription = "Ostrzeżenie o alergenach",
-                            tint = ErrorRed,
-                            modifier = Modifier.size(18.dp)
+                            painter = painterResource(id = AppIcons.StarFilled),
+                            contentDescription = "Ocena studenta",
+                            tint = StarAmber,
+                            modifier = Modifier.size(16.dp),
                         )
-                        Spacer(modifier = Modifier.width(6.dp))
+                        Spacer(modifier = Modifier.width(4.dp))
                         Text(
-                            text = "Alergeny: ${dish.allergens.joinToString(", ")}",
+                            text = "${review.userStars}/5 • ${review.dateLabel}",
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = ErrorRed
+                            color = TextPrimary,
+                        )
+                    }
+
+                    if (review.commentPreview.isNotBlank()) {
+                        Text(
+                            text = review.commentPreview,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = TextSecondary,
                         )
                     }
                 }
             }
         }
+    }
+}
 
-        // Placeholder ocen użytkowników
-        Card(
-            shape = RoundedCornerShape(12.dp),
-            colors = CardDefaults.cardColors(containerColor = BackgroundWhite),
-            border = BorderStroke(1.dp, OutlineSubtle),
-            modifier = Modifier.fillMaxWidth()
-        ) {
-            Column(
-                modifier = Modifier.padding(14.dp),
-                verticalArrangement = Arrangement.spacedBy(6.dp)
-            ) {
-                Text(
-                    text = "Oceny użytkowników",
-                    style = MaterialTheme.typography.titleMedium,
-                    color = TextPrimary
-                )
-                Text(
-                    text = "Sekcja opinii i komentarzy studentów (szkielet ekranu E2).",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = TextSecondary
-                )
-            }
-        }
-
-        Spacer(modifier = Modifier.height(4.dp))
-
-        // Przycisk przejścia: SZCZEGÓŁY DANIA -> FORMULARZ OCENY
-        Button(
-            onClick = onAddRatingClick,
-            shape = RoundedCornerShape(12.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = PrimaryGreen,
-                contentColor = OnPrimaryWhite
-            ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .defaultMinSize(minWidth = 48.dp, minHeight = 52.dp)
-        ) {
-            Text(
-                text = "Dodaj ocenę",
-                style = MaterialTheme.typography.labelLarge
-            )
-        }
+/**
+ * Dobiera odpowiednią ikonę z zasobów drawable dla danej kategorii posiłku.
+ */
+@DrawableRes
+private fun getCategoryIconRes(category: DishCategory): Int {
+    return when (category) {
+        DishCategory.SOUPS -> AppIcons.SoupBowl
+        DishCategory.MAIN_COURSES -> AppIcons.Restaurant
+        DishCategory.DESSERTS -> AppIcons.Dessert
+        DishCategory.DRINKS -> AppIcons.DrinkCup
     }
 }

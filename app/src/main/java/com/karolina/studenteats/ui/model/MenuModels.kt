@@ -1,130 +1,116 @@
 package com.karolina.studenteats.ui.model
 
-enum class DishCategory(val title: String) {
-    SOUPS("ZUPY"),
-    MAIN_COURSES("DANIA GŁÓWNE"),
-    DESSERTS("DESERY")
+import java.util.Locale
+import kotlin.math.roundToInt
+
+/**
+ * Kategorie posiłków dostępnych w stołówce studenckiej.
+ *
+ * @property title Nagłówek sekcji wyświetlany wielkimi literami na ekranie Start.
+ * @property jsonValue Dokładna nazwa kategorii zapisana w pliku assets/menu.json.
+ */
+enum class DishCategory(
+    val title: String,
+    val jsonValue: String,
+) {
+    SOUPS(title = "ZUPY", jsonValue = "Zupy"),
+    MAIN_COURSES(title = "DANIA GŁÓWNE", jsonValue = "Dania główne"),
+    DESSERTS(title = "DESERY", jsonValue = "Desery"),
+    DRINKS(title = "NAPOJE", jsonValue = "Napoje");
+
+    companion object {
+        /**
+         * Zamienia tekst kategorii z pliku JSON (np. "Zupy") na odpowiednią wartość wyliczeniową.
+         * Jeśli w pliku pojawiłaby się nieznana nazwa, domyślnie przypisujemy danie główne.
+         */
+        fun fromJsonValue(value: String): DishCategory {
+            val cleanedValue = value.trim()
+            for (category in entries) {
+                if (category.jsonValue.equals(cleanedValue, ignoreCase = true)) {
+                    return category
+                }
+            }
+            return MAIN_COURSES
+        }
+    }
 }
 
+/**
+ * Model pojedynczego dania wczytywanego z pliku assets/menu.json.
+ */
 data class Dish(
     val id: Int,
     val name: String,
     val category: DishCategory,
-    val priceZl: Int,
+    val price: Double,
+    val kcal: Int,
     val isWege: Boolean,
     val averageRating: Double,
     val reviewCount: Int,
-    val kcal: Int,
+    val allergens: List<String>,
     val ingredients: List<String>,
-    val allergens: List<String>
+    val photo: String?,
 ) {
+    /**
+     * Formatuje cenę do czytelnej postaci w złotówkach:
+     * - dla ceny 0.0 zwraca "0 zł",
+     * - dla pełnych kwot (np. 8.0) zwraca "8 zł" bez zbędnych zer po przecinku,
+     * - dla kwot z groszami (np. 9.5) zwraca "9,50 zł" z polskim przecinkiem.
+     */
     val formattedPrice: String
-        get() = "$priceZl zł"
+        get() {
+            val priceInGrosze = (price * 100).roundToInt()
 
+            return if (priceInGrosze <= 0) {
+                "0 zł"
+            } else if (priceInGrosze % 100 == 0) {
+                val wholeZloty = priceInGrosze / 100
+                "$wholeZloty zł"
+            } else {
+                val polishLocale = Locale.forLanguageTag("pl-PL")
+                String.format(polishLocale, "%.2f zł", price)
+            }
+        }
+
+    /**
+     * Formatuje średnią ocenę oraz liczbę opinii do postaci np. "4.6/5 (34)".
+     */
     val formattedRating: String
-        get() = "${"%.1f".format(java.util.Locale.US, averageRating)}/5 ($reviewCount)"
+        get() {
+            val roundedAverage = String.format(Locale.US, "%.1f", averageRating)
+            return "$roundedAverage/5 ($reviewCount)"
+        }
 }
 
+/**
+ * Model pojedynczej opinii studenta wyświetlanej na ekranie „Moje oceny”
+ * oraz w sekcji komentarzy na ekranie „Szczegóły dania”.
+ */
 data class UserReviewItem(
     val id: Int,
     val dishId: Int,
     val dishName: String,
     val userStars: Int,
     val dateLabel: String,
-    val commentPreview: String
+    val commentPreview: String,
+    val authorName: String = "Ty",
+    val reportedAllergen: String? = null,
 )
 
-object SampleMenuData {
-    val dishes: List<Dish> = listOf(
-        Dish(
-            id = 1,
-            name = "Zupa pomidorowa",
-            category = DishCategory.SOUPS,
-            priceZl = 8,
-            isWege = true,
-            averageRating = 4.0,
-            reviewCount = 21,
-            kcal = 240,
-            ingredients = listOf("bulion warzywny", "pomidory", "makaron", "śmietana", "bazylia"),
-            allergens = listOf("gluten", "mleko")
-        ),
-        Dish(
-            id = 2,
-            name = "Kotlet schabowy",
-            category = DishCategory.MAIN_COURSES,
-            priceZl = 21,
-            isWege = false,
-            averageRating = 4.5,
-            reviewCount = 34,
-            kcal = 650,
-            ingredients = listOf("schab wieprzowy", "jajko", "bułka tarta", "ziemniaki", "kapusta"),
-            allergens = listOf("gluten", "jaja")
-        ),
-        Dish(
-            id = 3,
-            name = "Gołąbki w sosie pomidorowym",
-            category = DishCategory.MAIN_COURSES,
-            priceZl = 15,
-            isWege = false,
-            averageRating = 3.5,
-            reviewCount = 44,
-            kcal = 520,
-            ingredients = listOf("mięso wieprzowe", "ryż", "kapusta biała", "sos pomidorowy"),
-            allergens = listOf("seler")
-        ),
-        Dish(
-            id = 4,
-            name = "Szarlotka",
-            category = DishCategory.DESSERTS,
-            priceZl = 12,
-            isWege = true,
-            averageRating = 4.0,
-            reviewCount = 41,
-            kcal = 360,
-            ingredients = listOf("jabłka", "mąka pszenna", "masło", "cukier", "cynamon"),
-            allergens = listOf("gluten", "mleko", "jaja")
-        ),
-        Dish(
-            id = 5,
-            name = "Drożdżówka z serem",
-            category = DishCategory.DESSERTS,
-            priceZl = 3,
-            isWege = true,
-            averageRating = 5.0,
-            reviewCount = 121,
-            kcal = 310,
-            ingredients = listOf("ciasto drożdżowe", "twaróg", "jajko", "wanilia"),
-            allergens = listOf("gluten", "mleko", "jaja")
-        )
+/**
+ * Słownik najczęstszych alergenów pokarmowych używany w profilu studenta
+ * oraz jako podpowiedzi podczas zgłaszania brakującego alergenu w formularzu oceny.
+ */
+object AllergenCatalog {
+    val commonAllergens: List<String> = listOf(
+        "gluten",
+        "mleko",
+        "jaja",
+        "seler",
+        "orzechy",
+        "soja",
+        "ryby",
+        "gorczyca",
+        "sezam",
     )
-
-    val myReviews: List<UserReviewItem> = listOf(
-        UserReviewItem(
-            id = 101,
-            dishId = 2,
-            dishName = "Kotlet schabowy",
-            userStars = 5,
-            dateLabel = "Dzisiaj, 13:15",
-            commentPreview = "Chrupiąca panierka i duża porcja ziemniaków."
-        ),
-        UserReviewItem(
-            id = 102,
-            dishId = 1,
-            dishName = "Zupa pomidorowa",
-            userStars = 4,
-            dateLabel = "Wczoraj, 12:40",
-            commentPreview = "Dobra i ciepła zupa między wykładami."
-        ),
-        UserReviewItem(
-            id = 103,
-            dishId = 5,
-            dishName = "Drożdżówka z serem",
-            userStars = 5,
-            dateLabel = "20.11.2026",
-            commentPreview = "Świeża i bardzo tania przekąska."
-        )
-    )
-
-    fun findDishById(dishId: Int): Dish =
-        dishes.firstOrNull { it.id == dishId } ?: dishes.first()
 }
