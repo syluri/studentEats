@@ -2,7 +2,9 @@ package com.karolina.studenteats.ui.screens
 
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.defaultMinSize
@@ -11,6 +13,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -22,20 +25,26 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
-import androidx.compose.material3.Surface
+import androidx.compose.material3.SuggestionChip
+import androidx.compose.material3.SuggestionChipDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.karolina.studenteats.ui.icons.AppIcons
-import com.karolina.studenteats.ui.model.Dish
+import com.karolina.studenteats.ui.model.AllergenCatalog
+import com.karolina.studenteats.ui.model.MenuRepository
 import com.karolina.studenteats.ui.theme.BackgroundWhite
+import com.karolina.studenteats.ui.theme.ErrorRed
 import com.karolina.studenteats.ui.theme.OnPrimaryWhite
 import com.karolina.studenteats.ui.theme.OutlineSubtle
 import com.karolina.studenteats.ui.theme.PrimaryGreen
@@ -44,132 +53,300 @@ import com.karolina.studenteats.ui.theme.SurfaceHighlightGreen
 import com.karolina.studenteats.ui.theme.TextPrimary
 import com.karolina.studenteats.ui.theme.TextSecondary
 
+/**
+ * Ekran podrzędny E3 – „Formularz oceny”.
+ * Każde pole formularza posiada stałą, widoczną etykietę nad kontrolką (zamiast samego placeholdera),
+ * aby użytkownik zawsze wiedział, jakie dane wpisuje.
+ */
 @Composable
 fun RatingFormScreen(
-    dish: Dish,
-    onSubmitClick: () -> Unit,
+    dishId: Int,
+    onSubmitRating: (stars: Int, comment: String, missingAllergen: String?) -> Unit,
     onCancelClick: () -> Unit,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
 ) {
-    var selectedStars by rememberSaveable { mutableIntStateOf(0) }
-    var commentText by rememberSaveable { mutableStateOf("") }
+    val context = LocalContext.current
+
+    // Pobieramy oceniane danie na podstawie przekazanego id (z trasy "dish/{id}/rate")
+    val dish = remember(dishId) {
+        MenuRepository.getDishById(context, dishId)
+    }
+
+    if (dish == null) {
+        Box(
+            contentAlignment = Alignment.Center,
+            modifier = modifier
+                .fillMaxSize()
+                .padding(24.dp),
+        ) {
+            Text(
+                text = "Nie znaleziono dania do oceny.",
+                style = MaterialTheme.typography.titleMedium,
+                color = TextSecondary,
+            )
+        }
+        return
+    }
+
+    // Stany pól formularza zapisane w rememberSaveable przetrwają obrót telefonu
+    var selectedStars by rememberSaveable(dishId) { mutableIntStateOf(0) }
+    var commentText by rememberSaveable(dishId) { mutableStateOf("") }
+    var missingAllergenText by rememberSaveable(dishId) { mutableStateOf("") }
+    var attemptedSubmit by rememberSaveable(dishId) { mutableStateOf(false) }
+
+    val cleanedAllergen = missingAllergenText.trim().lowercase()
+    val showStarsValidationError = attemptedSubmit && (selectedStars !in 1..5)
+
+    // Podpowiedzi alergenów pasujących do wpisywanego tekstu (wzorzec: Autouzupełnianie)
+    val suggestedAllergens = findSuggestedAllergens(
+        typedAllergen = cleanedAllergen,
+        existingDishAllergens = dish.allergens,
+    )
 
     Column(
         modifier = modifier
             .fillMaxSize()
             .verticalScroll(rememberScrollState())
             .padding(16.dp),
-        verticalArrangement = Arrangement.spacedBy(12.dp)
+        verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Text(
-            text = "Oceniane danie",
-            style = MaterialTheme.typography.titleSmall,
-            color = TextSecondary
-        )
-        Surface(
-            color = SurfaceHighlightGreen,
-            shape = RoundedCornerShape(10.dp),
-            modifier = Modifier.fillMaxWidth()
-        ) {
+        // 1. Pole tylko do odczytu z nazwą ocenianego dania (stała etykieta „Danie” nad polem)
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
-                text = "${dish.name} (${dish.formattedPrice})",
+                text = "Danie",
                 style = MaterialTheme.typography.titleMedium,
                 color = TextPrimary,
-                modifier = Modifier.padding(horizontal = 14.dp, vertical = 12.dp)
+            )
+            OutlinedTextField(
+                value = dish.name,
+                onValueChange = {},
+                readOnly = true,
+                shape = RoundedCornerShape(12.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = OutlineSubtle,
+                    unfocusedBorderColor = OutlineSubtle,
+                    focusedContainerColor = SurfaceHighlightGreen,
+                    unfocusedContainerColor = SurfaceHighlightGreen,
+                    focusedTextColor = TextPrimary,
+                    unfocusedTextColor = TextPrimary,
+                ),
+                modifier = Modifier.fillMaxWidth(),
             )
         }
 
-        Spacer(modifier = Modifier.height(4.dp))
+        // 2. Wybór oceny w skali 1–5 gwiazdek (stała etykieta „Twoja ocena (1–5)”)
+        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text(
+                text = "Twoja ocena (1–5)",
+                style = MaterialTheme.typography.titleMedium,
+                color = TextPrimary,
+            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                for (starNumber in 1..5) {
+                    val isStarFilled = (starNumber <= selectedStars)
+                    val starIcon = if (isStarFilled) AppIcons.StarFilled else AppIcons.StarOutline
+                    val starTint = if (isStarFilled) StarAmber else TextSecondary
 
-        Text(
-            text = "Twoja ocena (1–5)",
-            style = MaterialTheme.typography.titleMedium,
-            color = TextPrimary
-        )
+                    // Każda gwiazdka ma pole dotykowe co najmniej 48 x 48 dp
+                    IconButton(
+                        onClick = { selectedStars = starNumber },
+                        modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
+                    ) {
+                        Icon(
+                            painter = painterResource(id = starIcon),
+                            contentDescription = "Ocena $starNumber z 5 gwiazdek",
+                            tint = starTint,
+                            modifier = Modifier.size(30.dp),
+                        )
+                    }
+                }
+            }
 
-        // Cele dotykowe gwiazdek min. 48x48 dp
-        Row(
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            for (star in 1..5) {
-                val isSelected = star <= selectedStars
-                IconButton(
-                    onClick = { selectedStars = star },
-                    modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp)
-                ) {
+            // Komunikat błędu, jeśli student kliknął „Wyślij ocenę” bez zaznaczenia gwiazdek
+            if (showStarsValidationError) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
-                        imageVector = if (isSelected) AppIcons.StarFilled else AppIcons.StarOutline,
-                        contentDescription = "Ocena $star z 5 gwiazdek",
-                        tint = if (isSelected) StarAmber else TextSecondary,
-                        modifier = Modifier.size(30.dp)
+                        painter = painterResource(id = AppIcons.Warning),
+                        contentDescription = "Błąd walidacji",
+                        tint = ErrorRed,
+                        modifier = Modifier.size(18.dp),
+                    )
+                    Spacer(modifier = Modifier.width(6.dp))
+                    Text(
+                        text = "Wybierz ocenę od 1 do 5 gwiazdek przed wysłaniem.",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = ErrorRed,
                     )
                 }
             }
         }
 
-        Text(
-            text = "Komentarz (opcjonalnie)",
-            style = MaterialTheme.typography.titleMedium,
-            color = TextPrimary
-        )
-        OutlinedTextField(
-            value = commentText,
-            onValueChange = { commentText = it },
-            placeholder = {
-                Text(
-                    text = "Podziel się krótką opinią o posiłku...",
-                    color = TextSecondary
-                )
-            },
-            minLines = 3,
-            shape = RoundedCornerShape(12.dp),
-            colors = OutlinedTextFieldDefaults.colors(
-                focusedBorderColor = PrimaryGreen,
-                unfocusedBorderColor = OutlineSubtle,
-                focusedContainerColor = BackgroundWhite,
-                unfocusedContainerColor = BackgroundWhite
-            ),
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Spacer(modifier = Modifier.height(8.dp))
-
-        // Wyszczególniony Przycisk "Wyślij": FORMULARZ OCENY -> START
-        Button(
-            onClick = onSubmitClick,
-            shape = RoundedCornerShape(12.dp),
-            colors = ButtonDefaults.buttonColors(
-                containerColor = PrimaryGreen,
-                contentColor = OnPrimaryWhite
-            ),
-            modifier = Modifier
-                .fillMaxWidth()
-                .defaultMinSize(minWidth = 48.dp, minHeight = 52.dp)
-        ) {
+        // 3. Wielowierszowe pole tekstowe na komentarz (stała etykieta „Komentarz (opcjonalnie)”)
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
-                text = "Wyślij",
-                style = MaterialTheme.typography.labelLarge
+                text = "Komentarz (opcjonalnie)",
+                style = MaterialTheme.typography.titleMedium,
+                color = TextPrimary,
+            )
+            OutlinedTextField(
+                value = commentText,
+                onValueChange = { newText -> commentText = newText },
+                placeholder = {
+                    Text(
+                        text = "Podziel się krótką opinią o posiłku...",
+                        color = TextSecondary,
+                    )
+                },
+                minLines = 3,
+                shape = RoundedCornerShape(12.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = PrimaryGreen,
+                    unfocusedBorderColor = OutlineSubtle,
+                    focusedContainerColor = BackgroundWhite,
+                    unfocusedContainerColor = BackgroundWhite,
+                ),
+                modifier = Modifier.fillMaxWidth(),
             )
         }
 
-        // Przycisk drugoplanowy "Anuluj": FORMULARZ OCENY -> SZCZEGÓŁY DANIA
+        // 4. Pole zgłoszenia brakującego alergenu + stała wskazówka pomocnicza pod polem
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            Text(
+                text = "Dodaj brakujący alergen (opcjonalnie)",
+                style = MaterialTheme.typography.titleMedium,
+                color = TextPrimary,
+            )
+            OutlinedTextField(
+                value = missingAllergenText,
+                onValueChange = { newText -> missingAllergenText = newText },
+                singleLine = true,
+                placeholder = {
+                    Text(
+                        text = "np. sezam, orzechy...",
+                        color = TextSecondary,
+                    )
+                },
+                supportingText = {
+                    Text(
+                        text = "Zgłaszaj tylko alergeny, których nie ma w opisie.",
+                        color = TextSecondary,
+                    )
+                },
+                shape = RoundedCornerShape(12.dp),
+                colors = OutlinedTextFieldDefaults.colors(
+                    focusedBorderColor = PrimaryGreen,
+                    unfocusedBorderColor = OutlineSubtle,
+                    focusedContainerColor = BackgroundWhite,
+                    unfocusedContainerColor = BackgroundWhite,
+                ),
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+
+        // Podpowiedzi alergenów do szybkiego kliknięcia jednym palcem
+        if (suggestedAllergens.isNotEmpty()) {
+            FlowRow(
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                for (suggestion in suggestedAllergens) {
+                    SuggestionChip(
+                        onClick = { missingAllergenText = suggestion },
+                        label = { Text(text = suggestion) },
+                        colors = SuggestionChipDefaults.suggestionChipColors(
+                            containerColor = SurfaceHighlightGreen,
+                            labelColor = PrimaryGreen,
+                        ),
+                        modifier = Modifier.defaultMinSize(minHeight = 48.dp),
+                    )
+                }
+            }
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // 5. Wyróżniony przycisk główny „Wyślij ocenę” (zielone tło Primary z motywu)
+        Button(
+            onClick = {
+                attemptedSubmit = true
+                if (selectedStars in 1..5) {
+                    val allergenToSave = if (cleanedAllergen.isEmpty()) null else cleanedAllergen
+                    onSubmitRating(
+                        selectedStars,
+                        commentText.trim(),
+                        allergenToSave,
+                    )
+                }
+            },
+            shape = RoundedCornerShape(12.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = MaterialTheme.colorScheme.primary,
+                contentColor = OnPrimaryWhite,
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .defaultMinSize(minWidth = 48.dp, minHeight = 52.dp),
+        ) {
+            Text(
+                text = "Wyślij ocenę",
+                style = MaterialTheme.typography.labelLarge,
+            )
+        }
+
+        // 6. Drugorzędny przycisk „Anuluj” (OutlinedButton) cofający do szczegółów dania
         OutlinedButton(
             onClick = onCancelClick,
             shape = RoundedCornerShape(12.dp),
             border = BorderStroke(1.dp, OutlineSubtle),
             colors = ButtonDefaults.outlinedButtonColors(
                 containerColor = BackgroundWhite,
-                contentColor = TextPrimary
+                contentColor = TextPrimary,
             ),
             modifier = Modifier
                 .fillMaxWidth()
-                .defaultMinSize(minWidth = 48.dp, minHeight = 52.dp)
+                .defaultMinSize(minWidth = 48.dp, minHeight = 52.dp),
         ) {
             Text(
                 text = "Anuluj",
-                style = MaterialTheme.typography.labelLarge
+                style = MaterialTheme.typography.labelLarge,
             )
         }
     }
+}
+
+/**
+ * Wyszukuje w słowniku alergenów podpowiedzi pasujące do wpisanego fragmentu tekstu,
+ * pomijając alergeny, które są już przypisane do dania w jego opisie.
+ */
+private fun findSuggestedAllergens(
+    typedAllergen: String,
+    existingDishAllergens: List<String>,
+): List<String> {
+    if (typedAllergen.isEmpty()) {
+        return emptyList()
+    }
+
+    val suggestions = mutableListOf<String>()
+
+    for (candidate in AllergenCatalog.commonAllergens) {
+        val matchesTypedText = candidate.contains(typedAllergen, ignoreCase = true)
+        val isExactSameWord = candidate.equals(typedAllergen, ignoreCase = true)
+
+        var alreadyInDish = false
+        for (existing in existingDishAllergens) {
+            if (existing.equals(candidate, ignoreCase = true)) {
+                alreadyInDish = true
+                break
+            }
+        }
+
+        if (matchesTypedText && !isExactSameWord && !alreadyInDish) {
+            suggestions.add(candidate)
+        }
+    }
+
+    return suggestions
 }
