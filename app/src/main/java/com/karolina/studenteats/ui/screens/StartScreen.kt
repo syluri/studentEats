@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -39,8 +38,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -64,13 +61,6 @@ import com.karolina.studenteats.ui.theme.SurfaceHighlightGreen
 import com.karolina.studenteats.ui.theme.TextPrimary
 import com.karolina.studenteats.ui.theme.TextSecondary
 
-/**
- * Ekran startowy E1 – „Start”.
- * Zgodnie z wytycznymi:
- * 1. Zaczyna się od CELU użytkownika (znalezienie i zamówienie dzisiejszego posiłku), a nie od powitania.
- * 2. Posiada 4 wyraźne punkty startowe (Dania główne, Zupy, Dania WEGE, Desery i napoje).
- * 3. Zawiera wyróżnione polecenie główne („Przeglądaj pełne menu (14 dań)”) prowadzące do pełnej listy.
- */
 @Composable
 fun StartScreen(
     dishes: List<Dish>,
@@ -85,7 +75,6 @@ fun StartScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        // Górny baner z celem użytkownika
         Surface(
             color = SurfaceHighlightGreen,
             shape = RoundedCornerShape(16.dp),
@@ -134,7 +123,6 @@ fun StartScreen(
             }
         }
 
-        // Wyróżnione polecenie główne
         Button(
             onClick = { onNavigateToList(null) },
             shape = RoundedCornerShape(12.dp),
@@ -160,7 +148,6 @@ fun StartScreen(
 
         HorizontalDivider(color = OutlineSubtle, thickness = 1.dp)
 
-        // 4 wyraźne punkty startowe
         Text(
             text = "Punkty startowe – Wybierz kategorię:",
             style = MaterialTheme.typography.titleMedium,
@@ -211,7 +198,6 @@ fun StartScreen(
 
         HorizontalDivider(color = OutlineSubtle, thickness = 1.dp)
 
-        // Sekcja rekomendacji dań
         Text(
             text = "Dzisiejsze polecane dania:",
             style = MaterialTheme.typography.titleMedium,
@@ -229,9 +215,6 @@ fun StartScreen(
     }
 }
 
-/**
- * Karta pojedynczego punktu startowego na ekranie Start.
- */
 @Composable
 private fun StartingPointCard(
     title: String,
@@ -277,9 +260,6 @@ private fun StartingPointCard(
     }
 }
 
-/**
- * Nagłówek sekcji z polem wyszukiwania i filtrami.
- */
 @Composable
 fun StartHeader(
     searchQuery: String,

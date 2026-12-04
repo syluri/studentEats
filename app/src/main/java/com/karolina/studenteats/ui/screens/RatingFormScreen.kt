@@ -53,11 +53,6 @@ import com.karolina.studenteats.ui.theme.SurfaceHighlightGreen
 import com.karolina.studenteats.ui.theme.TextPrimary
 import com.karolina.studenteats.ui.theme.TextSecondary
 
-/**
- * Ekran podrzędny E3 – „Formularz oceny”.
- * Każde pole formularza posiada stałą, widoczną etykietę nad kontrolką (zamiast samego placeholdera),
- * aby użytkownik zawsze wiedział, jakie dane wpisuje.
- */
 @Composable
 fun RatingFormScreen(
     dishId: Int,
@@ -67,7 +62,6 @@ fun RatingFormScreen(
 ) {
     val context = LocalContext.current
 
-    // Pobieramy oceniane danie na podstawie przekazanego id (z trasy "dish/{id}/rate")
     val dish = remember(dishId) {
         MenuRepository.getDishById(context, dishId)
     }
@@ -88,7 +82,6 @@ fun RatingFormScreen(
         return
     }
 
-    // Stany pól formularza zapisane w rememberSaveable przetrwają obrót telefonu
     var selectedStars by rememberSaveable(dishId) { mutableIntStateOf(0) }
     var commentText by rememberSaveable(dishId) { mutableStateOf("") }
     var missingAllergenText by rememberSaveable(dishId) { mutableStateOf("") }
@@ -97,7 +90,6 @@ fun RatingFormScreen(
     val cleanedAllergen = missingAllergenText.trim().lowercase()
     val showStarsValidationError = attemptedSubmit && (selectedStars !in 1..5)
 
-    // Podpowiedzi alergenów pasujących do wpisywanego tekstu (wzorzec: Autouzupełnianie)
     val suggestedAllergens = findSuggestedAllergens(
         typedAllergen = cleanedAllergen,
         existingDishAllergens = dish.allergens,
@@ -110,7 +102,6 @@ fun RatingFormScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        // 1. Pole tylko do odczytu z nazwą ocenianego dania (stała etykieta „Danie” nad polem)
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
                 text = "Danie",
@@ -134,7 +125,6 @@ fun RatingFormScreen(
             )
         }
 
-        // 2. Wybór oceny w skali 1–5 gwiazdek (stała etykieta „Twoja ocena (1–5)”)
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
             Text(
                 text = "Twoja ocena (1–5)",
@@ -150,7 +140,6 @@ fun RatingFormScreen(
                     val starIcon = if (isStarFilled) AppIcons.StarFilled else AppIcons.StarOutline
                     val starTint = if (isStarFilled) StarAmber else TextSecondary
 
-                    // Każda gwiazdka ma pole dotykowe co najmniej 48 x 48 dp
                     IconButton(
                         onClick = { selectedStars = starNumber },
                         modifier = Modifier.defaultMinSize(minWidth = 48.dp, minHeight = 48.dp),
@@ -165,7 +154,6 @@ fun RatingFormScreen(
                 }
             }
 
-            // Komunikat błędu, jeśli student kliknął „Wyślij ocenę” bez zaznaczenia gwiazdek
             if (showStarsValidationError) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(
@@ -184,7 +172,6 @@ fun RatingFormScreen(
             }
         }
 
-        // 3. Wielowierszowe pole tekstowe na komentarz (stała etykieta „Komentarz (opcjonalnie)”)
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
                 text = "Komentarz (opcjonalnie)",
@@ -212,7 +199,6 @@ fun RatingFormScreen(
             )
         }
 
-        // 4. Pole zgłoszenia brakującego alergenu + stała wskazówka pomocnicza pod polem
         Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
             Text(
                 text = "Dodaj brakujący alergen (opcjonalnie)",
@@ -246,7 +232,6 @@ fun RatingFormScreen(
             )
         }
 
-        // Podpowiedzi alergenów do szybkiego kliknięcia jednym palcem
         if (suggestedAllergens.isNotEmpty()) {
             FlowRow(
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -268,7 +253,6 @@ fun RatingFormScreen(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // 5. Wyróżniony przycisk główny „Wyślij ocenę” (zielone tło Primary z motywu)
         Button(
             onClick = {
                 attemptedSubmit = true
@@ -296,7 +280,6 @@ fun RatingFormScreen(
             )
         }
 
-        // 6. Drugorzędny przycisk „Anuluj” (OutlinedButton) cofający do szczegółów dania
         OutlinedButton(
             onClick = onCancelClick,
             shape = RoundedCornerShape(12.dp),
@@ -317,10 +300,6 @@ fun RatingFormScreen(
     }
 }
 
-/**
- * Wyszukuje w słowniku alergenów podpowiedzi pasujące do wpisanego fragmentu tekstu,
- * pomijając alergeny, które są już przypisane do dania w jego opisie.
- */
 private fun findSuggestedAllergens(
     typedAllergen: String,
     existingDishAllergens: List<String>,

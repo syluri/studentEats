@@ -3,29 +3,18 @@ package com.karolina.studenteats.ui.model
 import android.content.Context
 import org.json.JSONArray
 
-/**
- * Proste repozytorium danych jadłospisu.
- * Odpowiada za jednorazowe wczytanie listy dań z pliku assets/menu.json przy użyciu
- * wbudowanej klasy org.json.JSONArray oraz udostępnianie dań po identyfikatorze (id).
- */
 object MenuRepository {
 
     private const val MENU_ASSET_FILE = "menu.json"
 
-    // Pamięć podręczna wczytanych dań – dzięki niej nie czytamy pliku JSON z dysku przy każdym odświeżeniu ekranu
     private var cachedDishes: List<Dish>? = null
 
-    /**
-     * Wczytuje listę dań z pliku app/src/main/assets/menu.json.
-     * Jeśli lista została już wcześniej wczytana do pamięci, zwraca gotową listę.
-     */
     fun loadDishes(context: Context): List<Dish> {
         val existingDishes = cachedDishes
         if (existingDishes != null) {
             return existingDishes
         }
 
-        // Otwieramy strumień do pliku menu.json w folderze assets i odczytujemy cały tekst w kodowaniu UTF-8
         val jsonText = context.assets
             .open(MENU_ASSET_FILE)
             .bufferedReader(Charsets.UTF_8)
@@ -36,10 +25,6 @@ object MenuRepository {
         return parsedDishes
     }
 
-    /**
-     * Wyszukuje pojedyncze danie na podstawie jego unikalnego identyfikatora id
-     * wśród dań wczytanych wcześniej do pamięci.
-     */
     fun getDishById(id: Int): Dish? {
         val dishes = cachedDishes ?: return null
         for (dish in dishes) {
@@ -50,10 +35,6 @@ object MenuRepository {
         return null
     }
 
-    /**
-     * Wersja wyszukiwania po id z przekazaniem Context – przydatna np. po obrocie ekranu,
-     * gdy chcemy mieć pewność, że plik menu.json został już wczytany.
-     */
     fun getDishById(context: Context, id: Int): Dish? {
         if (cachedDishes == null) {
             loadDishes(context)
@@ -61,10 +42,6 @@ object MenuRepository {
         return getDishById(id)
     }
 
-    /**
-     * Aktualizuje dane wybranego dania w pamięci aplikacji (np. po dodaniu nowej oceny
-     * lub zgłoszeniu brakującego alergenu w formularzu oceny).
-     */
     fun updateDishInMemory(updatedDish: Dish): List<Dish> {
         val currentList = cachedDishes ?: emptyList()
         val newList = mutableListOf<Dish>()
@@ -81,9 +58,6 @@ object MenuRepository {
         return newList
     }
 
-    /**
-     * Zamienia tekst w formacie JSON na listę obiektów Dish przy użyciu wbudowanego JSONArray.
-     */
     private fun parseMenuJson(jsonString: String): List<Dish> {
         val jsonArray = JSONArray(jsonString)
         val dishesList = mutableListOf<Dish>()
@@ -100,14 +74,12 @@ object MenuRepository {
             val averageRating = jsonObject.getDouble("ocenaSrednia")
             val reviewCount = jsonObject.getInt("liczbaOcen")
 
-            // Odczyt tablic tekstowych: alergeny oraz składniki
             val allergensArray = jsonObject.getJSONArray("alergeny")
             val allergens = readStringListFromJsonArray(allergensArray)
 
             val ingredientsArray = jsonObject.getJSONArray("skladniki")
             val ingredients = readStringListFromJsonArray(ingredientsArray)
 
-            // Obsługa pola "zdjecie", które w pliku JSON może mieć wartość null (przypadek brzegowy)
             val photo: String? = if (jsonObject.isNull("zdjecie")) {
                 null
             } else {
@@ -135,9 +107,6 @@ object MenuRepository {
         return dishesList
     }
 
-    /**
-     * Pomocnicza funkcja przepisująca elementy tablicy JSONArray do zwykłej listy Stringów w Kotlinie.
-     */
     private fun readStringListFromJsonArray(jsonArray: JSONArray): List<String> {
         val list = mutableListOf<String>()
         for (i in 0 until jsonArray.length()) {
@@ -146,9 +115,6 @@ object MenuRepository {
         return list
     }
 
-    /**
-     * Przykładowa historia ocen wystawionych wcześniej przez zalogowanego studenta (ekran „Moje oceny”).
-     */
     val initialUserReviews: List<UserReviewItem> = listOf(
         UserReviewItem(
             id = 101,
@@ -179,24 +145,18 @@ object MenuRepository {
         ),
     )
 
-    /**
-     * Zwraca listę komentarzy do wyświetlenia na ekranie szczegółów dania:
-     * najpierw własne oceny użytkownika dla tego dania, a następnie przykładowe opinie innych studentów.
-     */
     fun getSampleCommentsForDish(
         dish: Dish,
         userReviews: List<UserReviewItem>,
     ): List<UserReviewItem> {
         val combinedReviews = mutableListOf<UserReviewItem>()
 
-        // 1. Dodajemy oceny wystawione przez bieżącego użytkownika dla tego konkretnego dania
         for (review in userReviews) {
             if (review.dishId == dish.id) {
                 combinedReviews.add(review)
             }
         }
 
-        // 2. Dodajemy przykładowe komentarze innych studentów dopasowane do kategorii posiłku
         val otherStudentsReviews = when (dish.category) {
             DishCategory.SOUPS -> listOf(
                 UserReviewItem(

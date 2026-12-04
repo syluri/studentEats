@@ -53,11 +53,6 @@ import com.karolina.studenteats.ui.theme.SurfaceHighlightGreen
 import com.karolina.studenteats.ui.theme.TextPrimary
 import com.karolina.studenteats.ui.theme.TextSecondary
 
-/**
- * Ekran podrzędny E2 – „Szczegóły dania”.
- * Pobiera danie z MenuRepository wyłącznie na podstawie przekazanego parametru dishId (z trasy "dish/{id}"),
- * dzięki czemu po obróceniu ekranu nadal wyświetla dokładnie to samo danie.
- */
 @Composable
 fun DishDetailsScreen(
     dishId: Int,
@@ -69,12 +64,10 @@ fun DishDetailsScreen(
 ) {
     val context = LocalContext.current
 
-    // Pobieramy obiekt dania na podstawie samego identyfikatora id
     val dish = remember(dishId, dataVersion) {
         MenuRepository.getDishById(context, dishId)
     }
 
-    // Zabezpieczenie na wypadek nieprawidłowego identyfikatora
     if (dish == null) {
         Box(
             contentAlignment = Alignment.Center,
@@ -91,7 +84,6 @@ fun DishDetailsScreen(
         return
     }
 
-    // Sprawdzamy, czy danie zawiera którykolwiek z alergenów zaznaczonych w profilu studenta
     val conflictingAllergens = mutableListOf<String>()
     for (allergen in dish.allergens) {
         if (userAllergens.contains(allergen)) {
@@ -99,7 +91,6 @@ fun DishDetailsScreen(
         }
     }
 
-    // Pobieramy komentarze (opinie użytkownika + przykładowe komentarze innych studentów)
     val dishComments = remember(dish, userReviews) {
         MenuRepository.getSampleCommentsForDish(dish, userReviews)
     }
@@ -111,19 +102,16 @@ fun DishDetailsScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        // 1. Sekcja zdjęcia / banera wizualnego (z obsługą przypadku brzegowego zdjecie == null)
         if (dish.photo == null) {
             MissingDishPhotoCard()
         } else {
             DishVisualBanner(dish = dish)
         }
 
-        // 2. Dodatkowy alert ostrzegawczy, jeśli danie zawiera alergen z profilu użytkownika
         if (conflictingAllergens.isNotEmpty()) {
             ProfileAllergenWarningCard(conflictingAllergens = conflictingAllergens)
         }
 
-        // 3. Pełna nazwa dania (zawijana do wielu linii) oraz cena po prawej stronie
         Row(
             verticalAlignment = Alignment.Top,
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -145,7 +133,6 @@ fun DishDetailsScreen(
             )
         }
 
-        // 4. Podsumowanie: średnia ocena, kaloryczność (kcal) i plakietka WEGE
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(10.dp),
             verticalArrangement = Arrangement.spacedBy(6.dp),
@@ -177,18 +164,14 @@ fun DishDetailsScreen(
             }
         }
 
-        // 5. Karta ze składnikami dania
         IngredientsCard(ingredients = dish.ingredients)
 
-        // 6. Wyróżniona karta z wykazem alergenów
         AllergensCard(allergens = dish.allergens)
 
-        // 7. Sekcja z komentarzami studentów
         StudentCommentsCard(comments = dishComments)
 
         Spacer(modifier = Modifier.height(4.dp))
 
-        // 8. Główny, wyróżniony przycisk „Oceń danie” przechodzący do formularza E3
         Button(
             onClick = { onRateDishClick(dish.id) },
             shape = RoundedCornerShape(12.dp),
@@ -208,10 +191,6 @@ fun DishDetailsScreen(
     }
 }
 
-/**
- * Estetyczny baner wizualny dla dań posiadających przypisany klucz zdjęcia w menu.json.
- * Wyświetla ikonę odpowiadającą kategorii posiłku oraz nazwę kategorii i dania.
- */
 @Composable
 private fun DishVisualBanner(dish: Dish) {
     Surface(
@@ -267,9 +246,6 @@ private fun DishVisualBanner(dish: Dish) {
     }
 }
 
-/**
- * Karta zastępcza wyświetlana w sytuacji, gdy w pliku menu.json pole "zdjecie" ma wartość null.
- */
 @Composable
 private fun MissingDishPhotoCard() {
     Surface(
@@ -313,9 +289,6 @@ private fun MissingDishPhotoCard() {
     }
 }
 
-/**
- * Czerwona ramka ostrzegawcza informująca, że danie zawiera alergen wybrany przez studenta w zakładce „Profil”.
- */
 @Composable
 private fun ProfileAllergenWarningCard(conflictingAllergens: List<String>) {
     Card(
@@ -345,9 +318,6 @@ private fun ProfileAllergenWarningCard(conflictingAllergens: List<String>) {
     }
 }
 
-/**
- * Karta prezentująca listę składników wybranego posiłku.
- */
 @Composable
 private fun IngredientsCard(ingredients: List<String>) {
     Card(
@@ -374,9 +344,6 @@ private fun IngredientsCard(ingredients: List<String>) {
     }
 }
 
-/**
- * Wyróżniona sekcja alergenów – czerwone obramowanie i ikona ostrzeżenia zwracają uwagę alergików.
- */
 @Composable
 private fun AllergensCard(allergens: List<String>) {
     val hasAllergens = allergens.isNotEmpty()
@@ -427,9 +394,6 @@ private fun AllergensCard(allergens: List<String>) {
     }
 }
 
-/**
- * Karta wyświetlająca listę komentarzy wystawionych temu daniu przez studentów.
- */
 @Composable
 private fun StudentCommentsCard(comments: List<UserReviewItem>) {
     Card(
@@ -485,9 +449,6 @@ private fun StudentCommentsCard(comments: List<UserReviewItem>) {
     }
 }
 
-/**
- * Dobiera odpowiednią ikonę z zasobów drawable dla danej kategorii posiłku.
- */
 @DrawableRes
 private fun getCategoryIconRes(category: DishCategory): Int {
     return when (category) {

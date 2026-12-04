@@ -51,9 +51,6 @@ import com.karolina.studenteats.ui.theme.TextPrimary
 import com.karolina.studenteats.ui.theme.TextSecondary
 import kotlinx.coroutines.launch
 
-/**
- * Główne ekrany nawigacji aplikacji widoczne na dolnym pasku (NavigationBar).
- */
 enum class MainTab(
     val route: String,
     val label: String,
@@ -63,25 +60,25 @@ enum class MainTab(
     START(
         route = "start",
         label = "Start",
-        contentDescription = "Start – cel użytkownika i punkty startowe",
+        contentDescription = "Start",
         iconResId = AppIcons.Restaurant,
     ),
     LISTA(
         route = "lista",
         label = "Lista dań",
-        contentDescription = "Lista – pełny jadłospis z pliku",
+        contentDescription = "Lista dań",
         iconResId = AppIcons.FilterList,
     ),
     MY_REVIEWS(
         route = "my_reviews",
         label = "Moje oceny",
-        contentDescription = "Moje oceny – historia ocen",
+        contentDescription = "Moje oceny",
         iconResId = AppIcons.RateReview,
     ),
     PROFILE(
         route = "profile",
         label = "Profil",
-        contentDescription = "Profil – preferencje użytkownika",
+        contentDescription = "Profil",
         iconResId = AppIcons.Person,
     );
 
@@ -97,11 +94,6 @@ enum class MainTab(
     }
 }
 
-/**
- * Obiekt do budowania i parsowania tras podrzędnych (własne adresy ekranów z identyfikatorem po ID):
- * - Szczegóły: "dish/{id}" (np. "dish/4")
- * - Formularz: "dish/{id}/rate" (np. "dish/4/rate")
- */
 object AppRoutes {
 
     fun dishDetails(id: Int): String {
@@ -132,9 +124,6 @@ object AppRoutes {
     }
 }
 
-/**
- * Główny komponent aplikacji z pełnym ramowym interfejsem (nagłówek, nawigacja, stopka w jednym miejscu).
- */
 @Composable
 fun StudentEatsApp() {
     val context = LocalContext.current
@@ -162,12 +151,10 @@ fun StudentEatsApp() {
     val ratingFormDishId = AppRoutes.parseRatingFormId(currentRoute)
     val isOnSubScreen = (activeMainTab == null)
 
-    // Funkcja powrotu na ekran startowy z każdego miejsca aplikacji
     val navigateToStart: () -> Unit = {
         currentRoute = MainTab.START.route
     }
 
-    // Funkcja powrotu krok po kroku
     val handleNavigateBack: () -> Unit = {
         if (ratingFormDishId != null) {
             currentRoute = AppRoutes.dishDetails(ratingFormDishId)
@@ -213,7 +200,6 @@ fun StudentEatsApp() {
 
         when {
             activeMainTab == MainTab.START -> {
-                // Ekran 1: Start (Cel użytkownika, 2-4 punkty startowe, wyróżnione polecenie główne)
                 StartScreen(
                     dishes = dishes,
                     onNavigateToList = { categoryFilter ->
@@ -230,7 +216,6 @@ fun StudentEatsApp() {
             }
 
             activeMainTab == MainTab.LISTA -> {
-                // Ekran 2: Lista (Wszystkie rekordy z pliku menu.json)
                 DishListScreen(
                     dishes = dishes,
                     wegeFilterActive = wegeFilterActive,
@@ -250,7 +235,6 @@ fun StudentEatsApp() {
             }
 
             activeMainTab == MainTab.MY_REVIEWS -> {
-                // Ekran: Moje oceny
                 MyReviewsScreen(
                     reviews = reviews,
                     onReviewClick = { clickedReview ->
@@ -262,7 +246,6 @@ fun StudentEatsApp() {
             }
 
             activeMainTab == MainTab.PROFILE -> {
-                // Ekran: Profil
                 ProfileScreen(
                     wegePreferred = wegeFilterActive,
                     onWegePreferredChange = { isChecked -> wegeFilterActive = isChecked },
@@ -279,7 +262,6 @@ fun StudentEatsApp() {
             }
 
             dishDetailsId != null -> {
-                // Ekran 3: Szczegóły dania (po id)
                 DishDetailsScreen(
                     dishId = dishDetailsId,
                     userReviews = reviews,
@@ -293,7 +275,6 @@ fun StudentEatsApp() {
             }
 
             ratingFormDishId != null -> {
-                // Ekran 4: Formularz oceny
                 RatingFormScreen(
                     dishId = ratingFormDishId,
                     onSubmitRating = { stars, comment, missingAllergen ->
@@ -369,9 +350,6 @@ fun StudentEatsApp() {
     }
 }
 
-/**
- * Górny pasek nawigacji z nagłówkiem dla ekranów podrzędnych.
- */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SubScreenTopBar(
@@ -409,9 +387,6 @@ fun SubScreenTopBar(
     }
 }
 
-/**
- * Dolna stopka / nawigacja zdefiniowana w jednym miejscu.
- */
 @Composable
 fun StudentEatsBottomBar(
     selectedTab: MainTab,

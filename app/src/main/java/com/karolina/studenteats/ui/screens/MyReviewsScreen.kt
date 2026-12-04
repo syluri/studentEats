@@ -37,11 +37,6 @@ import com.karolina.studenteats.ui.theme.StarAmber
 import com.karolina.studenteats.ui.theme.TextPrimary
 import com.karolina.studenteats.ui.theme.TextSecondary
 
-/**
- * Ekran główny E4 – „Moje oceny”.
- * Prezentuje historię ocen wystawionych przez studenta. Kliknięcie wybranej karty
- * przenosi użytkownika do szczegółów ocenionego dania (E2).
- */
 @Composable
 fun MyReviewsScreen(
     reviews: List<UserReviewItem>,
@@ -49,7 +44,6 @@ fun MyReviewsScreen(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxSize()) {
-        // Nagłówek ekranu głównego (bez przycisku Wstecz – nawigacja przez dolny pasek)
         Surface(
             color = BackgroundWhite,
             modifier = Modifier.fillMaxWidth(),
@@ -74,7 +68,6 @@ fun MyReviewsScreen(
 
         HorizontalDivider(color = OutlineSubtle, thickness = 1.dp)
 
-        // Pionowa lista kart z wystawionymi ocenami
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(16.dp),
@@ -93,9 +86,6 @@ fun MyReviewsScreen(
     }
 }
 
-/**
- * Pojedyncza karta opinii na ekranie „Moje oceny”.
- */
 @Composable
 private fun UserReviewCard(
     review: UserReviewItem,

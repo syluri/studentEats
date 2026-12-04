@@ -3,12 +3,6 @@ package com.karolina.studenteats.ui.model
 import java.util.Locale
 import kotlin.math.roundToInt
 
-/**
- * Kategorie posiłków dostępnych w stołówce studenckiej.
- *
- * @property title Nagłówek sekcji wyświetlany wielkimi literami na ekranie Start.
- * @property jsonValue Dokładna nazwa kategorii zapisana w pliku assets/menu.json.
- */
 enum class DishCategory(
     val title: String,
     val jsonValue: String,
@@ -19,10 +13,6 @@ enum class DishCategory(
     DRINKS(title = "NAPOJE", jsonValue = "Napoje");
 
     companion object {
-        /**
-         * Zamienia tekst kategorii z pliku JSON (np. "Zupy") na odpowiednią wartość wyliczeniową.
-         * Jeśli w pliku pojawiłaby się nieznana nazwa, domyślnie przypisujemy danie główne.
-         */
         fun fromJsonValue(value: String): DishCategory {
             val cleanedValue = value.trim()
             for (category in entries) {
@@ -35,9 +25,6 @@ enum class DishCategory(
     }
 }
 
-/**
- * Model pojedynczego dania wczytywanego z pliku assets/menu.json.
- */
 data class Dish(
     val id: Int,
     val name: String,
@@ -51,12 +38,6 @@ data class Dish(
     val ingredients: List<String>,
     val photo: String?,
 ) {
-    /**
-     * Formatuje cenę do czytelnej postaci w złotówkach:
-     * - dla ceny 0.0 zwraca "0 zł",
-     * - dla pełnych kwot (np. 8.0) zwraca "8 zł" bez zbędnych zer po przecinku,
-     * - dla kwot z groszami (np. 9.5) zwraca "9,50 zł" z polskim przecinkiem.
-     */
     val formattedPrice: String
         get() {
             val priceInGrosze = (price * 100).roundToInt()
@@ -72,9 +53,6 @@ data class Dish(
             }
         }
 
-    /**
-     * Formatuje średnią ocenę oraz liczbę opinii do postaci np. "4.6/5 (34)".
-     */
     val formattedRating: String
         get() {
             val roundedAverage = String.format(Locale.US, "%.1f", averageRating)
@@ -82,10 +60,6 @@ data class Dish(
         }
 }
 
-/**
- * Model pojedynczej opinii studenta wyświetlanej na ekranie „Moje oceny”
- * oraz w sekcji komentarzy na ekranie „Szczegóły dania”.
- */
 data class UserReviewItem(
     val id: Int,
     val dishId: Int,
@@ -97,10 +71,6 @@ data class UserReviewItem(
     val reportedAllergen: String? = null,
 )
 
-/**
- * Słownik najczęstszych alergenów pokarmowych używany w profilu studenta
- * oraz jako podpowiedzi podczas zgłaszania brakującego alergenu w formularzu oceny.
- */
 object AllergenCatalog {
     val commonAllergens: List<String> = listOf(
         "gluten",
