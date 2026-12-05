@@ -31,9 +31,6 @@ private val StudentEatsColorScheme = lightColorScheme(
     outline = OutlineSubtle,
 )
 
-/**
- * Wspólny motyw aplikacji opakowujący wszystkie ekrany w spójne kolory i typografię.
- */
 @Composable
 fun StudentEatsTheme(
     content: @Composable () -> Unit,

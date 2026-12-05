@@ -37,11 +37,6 @@ import com.karolina.studenteats.ui.theme.SurfaceHighlightGreen
 import com.karolina.studenteats.ui.theme.TextPrimary
 import com.karolina.studenteats.ui.theme.TextSecondary
 
-/**
- * Ekran główny E5 – „Profil”.
- * Pozwala studentowi zapisać preferencje żywieniowe (dieta WEGE) oraz własne alergeny,
- * które są wykorzystywane do filtrowania menu oraz wyświetlania ostrzeżeń w szczegółach dania.
- */
 @Composable
 fun ProfileScreen(
     wegePreferred: Boolean,
@@ -51,7 +46,6 @@ fun ProfileScreen(
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxSize()) {
-        // Nagłówek ekranu głównego (bez przycisku Wstecz)
         Surface(
             color = BackgroundWhite,
             modifier = Modifier.fillMaxWidth(),
@@ -83,13 +77,11 @@ fun ProfileScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            // 1. Karta z przełącznikiem diety wegetariańskiej
             WegePreferenceCard(
                 wegePreferred = wegePreferred,
                 onWegePreferredChange = onWegePreferredChange,
             )
 
-            // 2. Karta z wyborem alergenów użytkownika
             UserAllergensCard(
                 userAllergens = userAllergens,
                 onToggleAllergen = onToggleAllergen,
@@ -98,9 +90,6 @@ fun ProfileScreen(
     }
 }
 
-/**
- * Karta z przełącznikiem (Switch) włączającym domyślne filtrowanie dań bezmięsnych.
- */
 @Composable
 private fun WegePreferenceCard(
     wegePreferred: Boolean,
@@ -146,9 +135,6 @@ private fun WegePreferenceCard(
     }
 }
 
-/**
- * Karta pozwalająca zaznaczyć własne alergeny za pomocą przycisków FilterChip.
- */
 @Composable
 private fun UserAllergensCard(
     userAllergens: Set<String>,

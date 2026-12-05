@@ -14,9 +14,10 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -37,8 +38,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -53,6 +52,7 @@ import com.karolina.studenteats.ui.model.MenuRepository
 import com.karolina.studenteats.ui.navigation.MainTab
 import com.karolina.studenteats.ui.navigation.StudentEatsBottomBar
 import com.karolina.studenteats.ui.theme.BackgroundWhite
+import com.karolina.studenteats.ui.theme.OnPrimaryWhite
 import com.karolina.studenteats.ui.theme.OutlineSubtle
 import com.karolina.studenteats.ui.theme.PrimaryGreen
 import com.karolina.studenteats.ui.theme.StarAmber
@@ -61,116 +61,207 @@ import com.karolina.studenteats.ui.theme.SurfaceHighlightGreen
 import com.karolina.studenteats.ui.theme.TextPrimary
 import com.karolina.studenteats.ui.theme.TextSecondary
 
-/**
- * Ekran główny E1 – „Start” (Dzisiejsze menu).
- * Wyświetla wyszukiwarkę, rozwijany panel filtrów oraz listę wszystkich dań z pliku menu.json
- * podzieloną na czytelne sekcje kategorii (Zupy, Dania główne, Desery, Napoje).
- */
 @Composable
 fun StartScreen(
     dishes: List<Dish>,
-    wegeFilterActive: Boolean,
-    onWegeFilterChange: (Boolean) -> Unit,
-    maxPrice15Active: Boolean,
-    onMaxPrice15Change: (Boolean) -> Unit,
-    excludeUserAllergens: Boolean,
-    onExcludeUserAllergensChange: (Boolean) -> Unit,
-    userAllergens: Set<String>,
+    onNavigateToList: (DishCategory?) -> Unit,
     onDishClick: (Dish) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    // Tekst wpisany w wyszukiwarkę oraz informacja, czy pasek z filtrami jest rozwinięty
-    var searchQuery by rememberSaveable { mutableStateOf("") }
-    var filtersExpanded by rememberSaveable { mutableStateOf(false) }
-
-    // Obliczamy, ile filtrów jest w tej chwili włączonych (do wyświetlenia np. „Filtry (2)”)
-    val activeFiltersCount = countActiveFilters(
-        wegeFilterActive = wegeFilterActive,
-        maxPrice15Active = maxPrice15Active,
-        excludeUserAllergens = excludeUserAllergens,
-        userAllergens = userAllergens,
-    )
-
-    // Filtrujemy listę dań krok po kroku według frazy wyszukiwania i zaznaczonych filtrów
-    val filteredDishes = filterDishes(
-        dishes = dishes,
-        searchQuery = searchQuery,
-        wegeFilterActive = wegeFilterActive,
-        maxPrice15Active = maxPrice15Active,
-        excludeUserAllergens = excludeUserAllergens,
-        userAllergens = userAllergens,
-    )
-
     Column(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+            .padding(16.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        // Górna sekcja z tytułem „Stołówka Studencka”, wyszukiwarką i przyciskiem „Filtry”
-        StartHeader(
-            searchQuery = searchQuery,
-            onSearchQueryChange = { newText -> searchQuery = newText },
-            filtersExpanded = filtersExpanded,
-            activeFiltersCount = activeFiltersCount,
-            onFiltersClick = { filtersExpanded = !filtersExpanded },
-            wegeFilterActive = wegeFilterActive,
-            onWegeFilterChange = onWegeFilterChange,
-            maxPrice15Active = maxPrice15Active,
-            onMaxPrice15Change = onMaxPrice15Change,
-            excludeUserAllergens = excludeUserAllergens,
-            onExcludeUserAllergensChange = onExcludeUserAllergensChange,
-            hasUserAllergens = userAllergens.isNotEmpty(),
-        )
+        Surface(
+            color = SurfaceHighlightGreen,
+            shape = RoundedCornerShape(16.dp),
+            border = BorderStroke(1.dp, PrimaryGreen.copy(alpha = 0.2f)),
+            modifier = Modifier.fillMaxWidth(),
+        ) {
+            Column(
+                modifier = Modifier.padding(18.dp),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Surface(
+                        shape = RoundedCornerShape(10.dp),
+                        color = PrimaryGreen,
+                        modifier = Modifier.size(36.dp),
+                    ) {
+                        Icon(
+                            painter = painterResource(id = AppIcons.Restaurant),
+                            contentDescription = "Stołówka Studencka",
+                            tint = OnPrimaryWhite,
+                            modifier = Modifier.padding(7.dp),
+                        )
+                    }
+
+                    Spacer(modifier = Modifier.width(10.dp))
+
+                    Text(
+                        text = "Stołówka Studencka",
+                        style = MaterialTheme.typography.titleLarge,
+                        color = TextPrimary,
+                    )
+                }
+
+                Text(
+                    text = "Znajdź i oceń dzisiejszy obiad na uczelni",
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = PrimaryGreen,
+                    fontWeight = FontWeight.Bold,
+                )
+
+                Text(
+                    text = "Wybierz z listy 14 świeżych posiłków z opcjami WEGE i ceną od 0 zł.",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = TextSecondary,
+                )
+            }
+        }
+
+        Button(
+            onClick = { onNavigateToList(null) },
+            shape = RoundedCornerShape(12.dp),
+            colors = ButtonDefaults.buttonColors(
+                containerColor = PrimaryGreen,
+                contentColor = OnPrimaryWhite,
+            ),
+            modifier = Modifier
+                .fillMaxWidth()
+                .defaultMinSize(minHeight = 54.dp),
+        ) {
+            Icon(
+                painter = painterResource(id = AppIcons.Search),
+                contentDescription = null,
+                modifier = Modifier.size(20.dp),
+            )
+            Spacer(modifier = Modifier.width(8.dp))
+            Text(
+                text = "Przeglądaj pełną listę dań (${dishes.size})",
+                style = MaterialTheme.typography.labelLarge,
+            )
+        }
 
         HorizontalDivider(color = OutlineSubtle, thickness = 1.dp)
 
-        // Jeśli żadne danie nie pasuje do filtrów, pokazujemy czytelny komunikat z przyciskiem resetu
-        if (filteredDishes.isEmpty()) {
-            EmptyMenuState(
-                onResetFilters = {
-                    searchQuery = ""
-                    onWegeFilterChange(false)
-                    onMaxPrice15Change(false)
-                    onExcludeUserAllergensChange(false)
-                },
-            )
-        } else {
-            // Wzorzec: Pionowy Stos (jedna kolumna kart) + Zatytułowane Sekcje dla każdej kategorii
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+        Text(
+            text = "Punkty startowe – Wybierz kategorię:",
+            style = MaterialTheme.typography.titleMedium,
+            color = TextPrimary,
+        )
+
+        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.fillMaxWidth(),
             ) {
-                for (category in DishCategory.entries) {
-                    val categoryDishes = getDishesForCategory(filteredDishes, category)
+                StartingPointCard(
+                    title = "Dania główne",
+                    description = "Syte posiłki obiadowe od 14 zł",
+                    iconRes = AppIcons.Restaurant,
+                    onClick = { onNavigateToList(DishCategory.MAIN_COURSES) },
+                    modifier = Modifier.weight(1f),
+                )
+                StartingPointCard(
+                    title = "Zupy",
+                    description = "Gorące zupy i kremy od 8 zł",
+                    iconRes = AppIcons.SoupBowl,
+                    onClick = { onNavigateToList(DishCategory.SOUPS) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
 
-                    if (categoryDishes.isNotEmpty()) {
-                        // Nagłówek kategorii, np. „ZUPY”, „DANIA GŁÓWNE”
-                        item(key = "header_${category.name}") {
-                            CategorySectionHeader(title = category.title)
-                        }
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                StartingPointCard(
+                    title = "Dania WEGE",
+                    description = "Bezmiesne obiady i zupy",
+                    iconRes = AppIcons.Restaurant,
+                    onClick = { onNavigateToList(null) },
+                    modifier = Modifier.weight(1f),
+                )
+                StartingPointCard(
+                    title = "Desery & Napoje",
+                    description = "Słodkości i woda 0 zł",
+                    iconRes = AppIcons.Dessert,
+                    onClick = { onNavigateToList(DishCategory.DESSERTS) },
+                    modifier = Modifier.weight(1f),
+                )
+            }
+        }
 
-                        // Karty poszczególnych dań w danej kategorii
-                        items(
-                            items = categoryDishes,
-                            key = { dish -> dish.id },
-                        ) { dish ->
-                            DishMenuCard(
-                                dish = dish,
-                                onClick = { onDishClick(dish) },
-                            )
-                        }
-                    }
-                }
+        HorizontalDivider(color = OutlineSubtle, thickness = 1.dp)
+
+        Text(
+            text = "Dzisiejsze polecane dania:",
+            style = MaterialTheme.typography.titleMedium,
+            color = TextPrimary,
+        )
+
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            for (dish in dishes.take(4)) {
+                DishMenuCard(
+                    dish = dish,
+                    onClick = { onDishClick(dish) },
+                )
             }
         }
     }
 }
 
-/**
- * Nagłówek ekranu startowego zawierający logo i nazwę aplikacji, pole wyszukiwania
- * oraz przycisk otwierający chipy filtrów.
- */
 @Composable
-private fun StartHeader(
+private fun StartingPointCard(
+    title: String,
+    description: String,
+    iconRes: Int,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Card(
+        onClick = onClick,
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(containerColor = BackgroundWhite),
+        border = BorderStroke(1.dp, OutlineSubtle),
+        modifier = modifier.defaultMinSize(minHeight = 100.dp),
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            Surface(
+                shape = RoundedCornerShape(8.dp),
+                color = SurfaceHighlightGreen,
+                modifier = Modifier.size(32.dp),
+            ) {
+                Icon(
+                    painter = painterResource(id = iconRes),
+                    contentDescription = null,
+                    tint = PrimaryGreen,
+                    modifier = Modifier.padding(6.dp),
+                )
+            }
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                color = TextPrimary,
+            )
+            Text(
+                text = description,
+                style = MaterialTheme.typography.bodyMedium,
+                color = TextSecondary,
+            )
+        }
+    }
+}
+
+@Composable
+fun StartHeader(
     searchQuery: String,
     onSearchQueryChange: (String) -> Unit,
     filtersExpanded: Boolean,
@@ -193,45 +284,8 @@ private fun StartHeader(
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 10.dp),
+                .padding(horizontal = 16.dp, vertical = 8.dp),
         ) {
-            // Wiersz z ikoną sztućców i tytułem „Stołówka Studencka”
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Surface(
-                    shape = RoundedCornerShape(10.dp),
-                    color = SurfaceHighlightGreen,
-                    modifier = Modifier.size(36.dp),
-                ) {
-                    Icon(
-                        painter = painterResource(id = AppIcons.Restaurant),
-                        contentDescription = "Logo Stołówka Studencka",
-                        tint = PrimaryGreen,
-                        modifier = Modifier.padding(7.dp),
-                    )
-                }
-
-                Spacer(modifier = Modifier.width(10.dp))
-
-                Column {
-                    Text(
-                        text = "Stołówka Studencka",
-                        style = MaterialTheme.typography.titleLarge,
-                        color = TextPrimary,
-                    )
-                    Text(
-                        text = "Dzisiejsze menu",
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = TextSecondary,
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
-
-            // Wiersz z polem wyszukiwania oraz przyciskiem „Filtry” obok siebie
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -243,7 +297,7 @@ private fun StartHeader(
                     singleLine = true,
                     placeholder = {
                         Text(
-                            text = "Wyszukaj",
+                            text = "Wyszukaj danie lub składnik...",
                             style = MaterialTheme.typography.bodyMedium,
                             color = TextSecondary,
                         )
@@ -316,7 +370,6 @@ private fun StartHeader(
                 }
             }
 
-            // Rozwijany pasek chipów filtrujących (wzorzec: Stopniowe Odkrywanie)
             if (filtersExpanded) {
                 Spacer(modifier = Modifier.height(8.dp))
                 FlowRow(
@@ -347,11 +400,8 @@ private fun StartHeader(
     }
 }
 
-/**
- * Pojedynczy przełączalny przycisk (FilterChip) na pasku filtrów.
- */
 @Composable
-private fun MenuFilterChip(
+fun MenuFilterChip(
     label: String,
     selected: Boolean,
     onClick: () -> Unit,
@@ -381,11 +431,8 @@ private fun MenuFilterChip(
     )
 }
 
-/**
- * Widok wyświetlany, gdy po nałożeniu filtrów lub wyszukiwania lista dań jest pusta.
- */
 @Composable
-private fun EmptyMenuState(
+fun EmptyMenuState(
     onResetFilters: () -> Unit,
 ) {
     Column(
@@ -414,11 +461,8 @@ private fun EmptyMenuState(
     }
 }
 
-/**
- * Zielony pasek z tytułem kategorii (np. „ZUPY”, „DANIA GŁÓWNE”).
- */
 @Composable
-private fun CategorySectionHeader(title: String) {
+fun CategorySectionHeader(title: String) {
     Surface(
         color = SurfaceHighlightGreen,
         shape = RoundedCornerShape(8.dp),
@@ -435,13 +479,8 @@ private fun CategorySectionHeader(title: String) {
     }
 }
 
-/**
- * Karta pojedynczego dania na liście menu.
- * Zaprojektowana tak, aby bardzo długa nazwa dania (przypadek brzegowy z menu.json)
- * zawijała się bezpiecznie do kolejnych linii dzięki Modifier.weight(1f), nie wypychając ceny poza ekran.
- */
 @Composable
-private fun DishMenuCard(
+fun DishMenuCard(
     dish: Dish,
     onClick: () -> Unit,
 ) {
@@ -461,7 +500,6 @@ private fun DishMenuCard(
                 .padding(horizontal = 14.dp, vertical = 10.dp),
         ) {
             Column(modifier = Modifier.weight(1f)) {
-                // Górny wiersz karty: nazwa dania po lewej, cena po prawej
                 Row(
                     verticalAlignment = Alignment.Top,
                     horizontalArrangement = Arrangement.SpaceBetween,
@@ -486,7 +524,6 @@ private fun DishMenuCard(
 
                 Spacer(modifier = Modifier.height(6.dp))
 
-                // Dolny wiersz karty: gwiazdka ze średnią oceną oraz opcjonalne oznaczenie WEGE
                 Row(
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -514,7 +551,6 @@ private fun DishMenuCard(
 
             Spacer(modifier = Modifier.width(6.dp))
 
-            // Strzałka sugerująca możliwość kliknięcia karty i przejścia do szczegółów
             Icon(
                 painter = painterResource(id = AppIcons.ChevronRight),
                 contentDescription = "Zobacz szczegóły dania ${dish.name}",
@@ -525,9 +561,6 @@ private fun DishMenuCard(
     }
 }
 
-/**
- * Zielona plakietka „WEGE” oznaczająca dania bezmięsne (używana na liście oraz w szczegółach dania).
- */
 @Composable
 fun WegeBadge(modifier: Modifier = Modifier) {
     Surface(
@@ -545,32 +578,20 @@ fun WegeBadge(modifier: Modifier = Modifier) {
     }
 }
 
-/**
- * Zlicza, ile filtrów jest aktualnie aktywnych.
- */
-private fun countActiveFilters(
+fun countActiveFilters(
     wegeFilterActive: Boolean,
     maxPrice15Active: Boolean,
     excludeUserAllergens: Boolean,
     userAllergens: Set<String>,
 ): Int {
     var count = 0
-    if (wegeFilterActive) {
-        count += 1
-    }
-    if (maxPrice15Active) {
-        count += 1
-    }
-    if (excludeUserAllergens && userAllergens.isNotEmpty()) {
-        count += 1
-    }
+    if (wegeFilterActive) count += 1
+    if (maxPrice15Active) count += 1
+    if (excludeUserAllergens && userAllergens.isNotEmpty()) count += 1
     return count
 }
 
-/**
- * Filtruje listę dań krok po kroku na podstawie wyszukiwanego tekstu oraz zaznaczonych filtrów.
- */
-private fun filterDishes(
+fun filterDishes(
     dishes: List<Dish>,
     searchQuery: String,
     wegeFilterActive: Boolean,
@@ -582,7 +603,6 @@ private fun filterDishes(
     val result = mutableListOf<Dish>()
 
     for (dish in dishes) {
-        // 1. Sprawdzenie wyszukiwarki (po nazwie dania lub składnikach)
         val matchesSearch = if (trimmedQuery.isEmpty()) {
             true
         } else {
@@ -597,13 +617,9 @@ private fun filterDishes(
             nameMatches || ingredientMatches
         }
 
-        // 2. Sprawdzenie filtra „Tylko WEGE”
         val matchesWege = !wegeFilterActive || dish.isWege
-
-        // 3. Sprawdzenie filtra „Do 15 zł”
         val matchesPrice = !maxPrice15Active || (dish.price <= 15.0)
 
-        // 4. Sprawdzenie filtra wykluczającego alergeny zaznaczone w profilu studenta
         var containsUserAllergen = false
         if (excludeUserAllergens) {
             for (allergen in dish.allergens) {
@@ -623,10 +639,7 @@ private fun filterDishes(
     return result
 }
 
-/**
- * Wybiera z przefiltrowanej listy wyłącznie dania należące do wskazanej kategorii.
- */
-private fun getDishesForCategory(
+fun getDishesForCategory(
     dishes: List<Dish>,
     category: DishCategory,
 ): List<Dish> {
@@ -639,9 +652,6 @@ private fun getDishesForCategory(
     return categoryDishes
 }
 
-/**
- * Podgląd ekranu Start w Android Studio (360 x 800 dp).
- */
 @Preview(showBackground = true, widthDp = 360, heightDp = 800)
 @Composable
 fun StartScreenPreview() {
@@ -660,13 +670,7 @@ fun StartScreenPreview() {
         ) { innerPadding ->
             StartScreen(
                 dishes = previewDishes,
-                wegeFilterActive = false,
-                onWegeFilterChange = {},
-                maxPrice15Active = false,
-                onMaxPrice15Change = {},
-                excludeUserAllergens = false,
-                onExcludeUserAllergensChange = {},
-                userAllergens = emptySet(),
+                onNavigateToList = {},
                 onDishClick = {},
                 modifier = Modifier.padding(innerPadding),
             )
