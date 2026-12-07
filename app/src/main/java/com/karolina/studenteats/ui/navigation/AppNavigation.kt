@@ -44,6 +44,7 @@ import com.karolina.studenteats.ui.screens.StartScreen
 import com.karolina.studenteats.ui.theme.BackgroundWhite
 import com.karolina.studenteats.ui.theme.OutlineSubtle
 import com.karolina.studenteats.ui.theme.PrimaryGreen
+import com.karolina.studenteats.ui.theme.StudentEatsTheme
 import com.karolina.studenteats.ui.theme.SurfaceHighlightGreen
 import com.karolina.studenteats.ui.theme.TextPrimary
 import com.karolina.studenteats.ui.theme.TextSecondary
@@ -164,6 +165,7 @@ fun StudentEatsApp() {
     var maxPrice15Active by rememberSaveable { mutableStateOf(false) }
     var excludeUserAllergens by rememberSaveable { mutableStateOf(false) }
     var userAllergensList by rememberSaveable { mutableStateOf(listOf("jaja")) }
+    var darkTheme by rememberSaveable { mutableStateOf(false) }
 
     val snackbarHostState = remember { SnackbarHostState() }
     val coroutineScope = rememberCoroutineScope()
@@ -192,83 +194,86 @@ fun StudentEatsApp() {
         handleNavigateBack()
     }
 
-    Scaffold(
-        modifier = Modifier.fillMaxSize(),
-        containerColor = BackgroundWhite,
-        snackbarHost = {
-            SnackbarHost(hostState = snackbarHostState)
-        },
-        topBar = {
-            // Górny pasek TopAppBar ze strzałką „Wstecz” pojawia się TYLKO na ekranach podrzędnych (E2 i E3)
-            if (dishDetailsId != null) {
-                SubScreenTopBar(
-                    title = "Szczegóły dania",
-                    onBackClick = handleNavigateBack,
-                )
-            } else if (ratingFormDishId != null) {
-                SubScreenTopBar(
-                    title = "Formularz oceny",
-                    onBackClick = handleNavigateBack,
-                )
-            }
-        },
-        bottomBar = {
-            // Dolny pasek nawigacji pojawia się TYLKO na 3 ekranach głównych (Start, Moje oceny, Profil)
-            if (activeMainTab != null) {
-                StudentEatsBottomBar(
-                    selectedTab = activeMainTab,
-                    onTabSelected = { clickedTab ->
-                        currentRoute = clickedTab.route
-                    },
-                )
-            }
-        },
-    ) { innerPadding ->
+    StudentEatsTheme(darkTheme = darkTheme) {
+        Scaffold(
+            modifier = Modifier.fillMaxSize(),
+            containerColor = MaterialTheme.colorScheme.background,
+            snackbarHost = {
+                SnackbarHost(hostState = snackbarHostState)
+            },
+            topBar = {
+                // Górny pasek TopAppBar ze strzałką „Wstecz” pojawia się TYLKO na ekranach podrzędnych (E2 i E3)
+                if (dishDetailsId != null) {
+                    SubScreenTopBar(
+                        title = "Szczegóły dania",
+                        onBackClick = handleNavigateBack,
+                    )
+                } else if (ratingFormDishId != null) {
+                    SubScreenTopBar(
+                        title = "Formularz oceny",
+                        onBackClick = handleNavigateBack,
+                    )
+                }
+            },
+            bottomBar = {
+                // Dolny pasek nawigacji pojawia się TYLKO na 3 ekranach głównych (Start, Moje oceny, Profil)
+                if (activeMainTab != null) {
+                    StudentEatsBottomBar(
+                        selectedTab = activeMainTab,
+                        onTabSelected = { clickedTab ->
+                            currentRoute = clickedTab.route
+                        },
+                    )
+                }
+            },
+        ) { innerPadding ->
 
-        // Wyświetlenie odpowiedniego ekranu na podstawie aktualnej trasy
-        if (activeMainTab == MainTab.START) {
-            // E1: Ekran startowy z dzisiejszym menu i filtrami
-            StartScreen(
-                dishes = dishes,
-                wegeFilterActive = wegeFilterActive,
-                onWegeFilterChange = { isChecked -> wegeFilterActive = isChecked },
-                maxPrice15Active = maxPrice15Active,
-                onMaxPrice15Change = { isChecked -> maxPrice15Active = isChecked },
-                excludeUserAllergens = excludeUserAllergens,
-                onExcludeUserAllergensChange = { isChecked -> excludeUserAllergens = isChecked },
-                userAllergens = userAllergens,
-                onDishClick = { selectedDish ->
-                    detailsOriginRoute = MainTab.START.route
-                    currentRoute = AppRoutes.dishDetails(selectedDish.id)
-                },
-                modifier = Modifier.padding(innerPadding),
-            )
-        } else if (activeMainTab == MainTab.MY_REVIEWS) {
-            // E4: Historia ocen wystawionych przez użytkownika
-            MyReviewsScreen(
-                reviews = reviews,
-                onReviewClick = { clickedReview ->
-                    detailsOriginRoute = MainTab.MY_REVIEWS.route
-                    currentRoute = AppRoutes.dishDetails(clickedReview.dishId)
-                },
-                modifier = Modifier.padding(innerPadding),
-            )
-        } else if (activeMainTab == MainTab.PROFILE) {
-            // E5: Profil użytkownika – dieta WEGE oraz alergeny
-            ProfileScreen(
-                wegePreferred = wegeFilterActive,
-                onWegePreferredChange = { isChecked -> wegeFilterActive = isChecked },
-                userAllergens = userAllergens,
-                onToggleAllergen = { clickedAllergen ->
-                    if (userAllergens.contains(clickedAllergen)) {
-                        userAllergensList = userAllergensList - clickedAllergen
-                    } else {
-                        userAllergensList = userAllergensList + clickedAllergen
-                    }
-                },
-                modifier = Modifier.padding(innerPadding),
-            )
-        } else if (dishDetailsId != null) {
+            // Wyświetlenie odpowiedniego ekranu na podstawie aktualnej trasy
+            if (activeMainTab == MainTab.START) {
+                // E1: Ekran startowy z dzisiejszym menu i filtrami
+                StartScreen(
+                    dishes = dishes,
+                    wegeFilterActive = wegeFilterActive,
+                    onWegeFilterChange = { isChecked -> wegeFilterActive = isChecked },
+                    maxPrice15Active = maxPrice15Active,
+                    onMaxPrice15Change = { isChecked -> maxPrice15Active = isChecked },
+                    excludeUserAllergens = excludeUserAllergens,
+                    onExcludeUserAllergensChange = { isChecked -> excludeUserAllergens = isChecked },
+                    userAllergens = userAllergens,
+                    onDishClick = { selectedDish ->
+                        detailsOriginRoute = MainTab.START.route
+                        currentRoute = AppRoutes.dishDetails(selectedDish.id)
+                    },
+                    modifier = Modifier.padding(innerPadding),
+                )
+            } else if (activeMainTab == MainTab.MY_REVIEWS) {
+                // E4: Historia ocen wystawionych przez użytkownika
+                MyReviewsScreen(
+                    reviews = reviews,
+                    onReviewClick = { clickedReview ->
+                        detailsOriginRoute = MainTab.MY_REVIEWS.route
+                        currentRoute = AppRoutes.dishDetails(clickedReview.dishId)
+                    },
+                    modifier = Modifier.padding(innerPadding),
+                )
+            } else if (activeMainTab == MainTab.PROFILE) {
+                // E5: Profil użytkownika – dieta WEGE, alergeny oraz motyw ciemny
+                ProfileScreen(
+                    wegePreferred = wegeFilterActive,
+                    onWegePreferredChange = { isChecked -> wegeFilterActive = isChecked },
+                    userAllergens = userAllergens,
+                    onToggleAllergen = { clickedAllergen ->
+                        if (userAllergens.contains(clickedAllergen)) {
+                            userAllergensList = userAllergensList - clickedAllergen
+                        } else {
+                            userAllergensList = userAllergensList + clickedAllergen
+                        }
+                    },
+                    darkTheme = darkTheme,
+                    onDarkThemeChange = { isChecked -> darkTheme = isChecked },
+                    modifier = Modifier.padding(innerPadding),
+                )
+            } else if (dishDetailsId != null) {
             // E2: Szczegóły wybranego dania (pobierane po id z trasy "dish/{id}")
             DishDetailsScreen(
                 dishId = dishDetailsId,
@@ -362,6 +367,7 @@ fun StudentEatsApp() {
         }
     }
 }
+}
 
 /**
  * Górny pasek nawigacji (TopAppBar) używany na ekranach podrzędnych:
@@ -379,7 +385,7 @@ fun SubScreenTopBar(
                 Text(
                     text = title,
                     style = MaterialTheme.typography.titleLarge,
-                    color = TextPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
             },
             navigationIcon = {
@@ -391,17 +397,17 @@ fun SubScreenTopBar(
                     Icon(
                         painter = painterResource(id = AppIcons.ArrowBack),
                         contentDescription = "Wstecz",
-                        tint = TextPrimary,
+                        tint = MaterialTheme.colorScheme.onSurface,
                     )
                 }
             },
             colors = TopAppBarDefaults.topAppBarColors(
-                containerColor = BackgroundWhite,
-                titleContentColor = TextPrimary,
-                navigationIconContentColor = TextPrimary,
+                containerColor = MaterialTheme.colorScheme.surface,
+                titleContentColor = MaterialTheme.colorScheme.onSurface,
+                navigationIconContentColor = MaterialTheme.colorScheme.onSurface,
             ),
         )
-        HorizontalDivider(color = OutlineSubtle, thickness = 1.dp)
+        HorizontalDivider(color = MaterialTheme.colorScheme.outline, thickness = 1.dp)
     }
 }
 
@@ -414,9 +420,9 @@ fun StudentEatsBottomBar(
     onTabSelected: (MainTab) -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        HorizontalDivider(color = OutlineSubtle, thickness = 1.dp)
+        HorizontalDivider(color = MaterialTheme.colorScheme.outline, thickness = 1.dp)
         NavigationBar(
-            containerColor = BackgroundWhite,
+            containerColor = MaterialTheme.colorScheme.surface,
             tonalElevation = 0.dp,
         ) {
             for (tab in MainTab.entries) {
@@ -438,11 +444,11 @@ fun StudentEatsBottomBar(
                         )
                     },
                     colors = NavigationBarItemDefaults.colors(
-                        selectedIconColor = PrimaryGreen,
-                        selectedTextColor = TextPrimary,
-                        indicatorColor = SurfaceHighlightGreen,
-                        unselectedIconColor = TextSecondary,
-                        unselectedTextColor = TextSecondary,
+                        selectedIconColor = MaterialTheme.colorScheme.primary,
+                        selectedTextColor = MaterialTheme.colorScheme.onSurface,
+                        indicatorColor = MaterialTheme.colorScheme.primaryContainer,
+                        unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                        unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
                     ),
                 )
             }

@@ -30,12 +30,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.karolina.studenteats.ui.icons.AppIcons
 import com.karolina.studenteats.ui.model.UserReviewItem
-import com.karolina.studenteats.ui.theme.BackgroundWhite
-import com.karolina.studenteats.ui.theme.ErrorRed
-import com.karolina.studenteats.ui.theme.OutlineSubtle
 import com.karolina.studenteats.ui.theme.StarAmber
-import com.karolina.studenteats.ui.theme.TextPrimary
-import com.karolina.studenteats.ui.theme.TextSecondary
 
 /**
  * Ekran główny E4 – „Moje oceny”.
@@ -51,7 +46,7 @@ fun MyReviewsScreen(
     Column(modifier = modifier.fillMaxSize()) {
         // Nagłówek ekranu głównego (bez przycisku Wstecz – nawigacja przez dolny pasek)
         Surface(
-            color = BackgroundWhite,
+            color = MaterialTheme.colorScheme.surface,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(
@@ -62,17 +57,17 @@ fun MyReviewsScreen(
                 Text(
                     text = "Moje oceny",
                     style = MaterialTheme.typography.titleLarge,
-                    color = TextPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
                     text = "Historia wystawionych ocen (kliknij, aby zobaczyć danie)",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
 
-        HorizontalDivider(color = OutlineSubtle, thickness = 1.dp)
+        HorizontalDivider(color = MaterialTheme.colorScheme.outline, thickness = 1.dp)
 
         // Pionowa lista kart z wystawionymi ocenami
         LazyColumn(
@@ -104,8 +99,8 @@ private fun UserReviewCard(
     Card(
         onClick = onClick,
         shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = BackgroundWhite),
-        border = BorderStroke(1.dp, OutlineSubtle),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         modifier = Modifier
             .fillMaxWidth()
             .defaultMinSize(minHeight = 68.dp),
@@ -120,7 +115,7 @@ private fun UserReviewCard(
                 Text(
                     text = review.dishName,
                     style = MaterialTheme.typography.titleMedium,
-                    color = TextPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
 
                 Spacer(modifier = Modifier.height(4.dp))
@@ -136,7 +131,7 @@ private fun UserReviewCard(
                     Text(
                         text = "${review.userStars}/5 • ${review.dateLabel}",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = TextSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
 
@@ -145,7 +140,7 @@ private fun UserReviewCard(
                     Text(
                         text = review.commentPreview,
                         style = MaterialTheme.typography.bodyMedium,
-                        color = TextSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 }
 
@@ -154,7 +149,7 @@ private fun UserReviewCard(
                     Text(
                         text = "Zgłoszono alergen: ${review.reportedAllergen}",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = ErrorRed,
+                        color = MaterialTheme.colorScheme.error,
                     )
                 }
             }
@@ -164,7 +159,7 @@ private fun UserReviewCard(
             Icon(
                 painter = painterResource(id = AppIcons.ChevronRight),
                 contentDescription = "Przejdź do szczegółów dania ${review.dishName}",
-                tint = TextSecondary,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(22.dp),
             )
         }

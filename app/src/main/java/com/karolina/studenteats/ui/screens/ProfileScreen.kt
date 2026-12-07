@@ -31,7 +31,6 @@ import androidx.compose.ui.unit.dp
 import com.karolina.studenteats.ui.model.AllergenCatalog
 import com.karolina.studenteats.ui.theme.BackgroundWhite
 import com.karolina.studenteats.ui.theme.ErrorRed
-import com.karolina.studenteats.ui.theme.OutlineSubtle
 import com.karolina.studenteats.ui.theme.PrimaryGreen
 import com.karolina.studenteats.ui.theme.SurfaceHighlightGreen
 import com.karolina.studenteats.ui.theme.TextPrimary
@@ -49,11 +48,13 @@ fun ProfileScreen(
     userAllergens: Set<String>,
     onToggleAllergen: (String) -> Unit,
     modifier: Modifier = Modifier,
+    darkTheme: Boolean = false,
+    onDarkThemeChange: (Boolean) -> Unit = {},
 ) {
     Column(modifier = modifier.fillMaxSize()) {
         // Nagłówek ekranu głównego (bez przycisku Wstecz)
         Surface(
-            color = BackgroundWhite,
+            color = MaterialTheme.colorScheme.surface,
             modifier = Modifier.fillMaxWidth(),
         ) {
             Column(
@@ -64,17 +65,17 @@ fun ProfileScreen(
                 Text(
                     text = "Profil",
                     style = MaterialTheme.typography.titleLarge,
-                    color = TextPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
-                    text = "Preferencje żywieniowe i alergeny użytkownika",
+                    text = "Preferencje żywieniowe i motyw aplikacji",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
 
-        HorizontalDivider(color = OutlineSubtle, thickness = 1.dp)
+        HorizontalDivider(color = MaterialTheme.colorScheme.outline, thickness = 1.dp)
 
         Column(
             modifier = Modifier
@@ -83,6 +84,9 @@ fun ProfileScreen(
                 .padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
+            // Nagłówek sekcji preferencji żywieniowych
+            ProfileSectionHeader(title = "PREFERENCJE JEDZENIA")
+
             // 1. Karta z przełącznikiem diety wegetariańskiej
             WegePreferenceCard(
                 wegePreferred = wegePreferred,
@@ -94,7 +98,37 @@ fun ProfileScreen(
                 userAllergens = userAllergens,
                 onToggleAllergen = onToggleAllergen,
             )
+
+            Spacer(modifier = Modifier.height(4.dp))
+
+            // Nagłówek sekcji ustawień aplikacji
+            ProfileSectionHeader(title = "USTAWIENIA APLIKACJI")
+
+            // 3. Karta z przełącznikiem motywu ciemnego (pod WEGE i pod alergenami)
+            DarkThemePreferenceCard(
+                darkTheme = darkTheme,
+                onDarkThemeChange = onDarkThemeChange,
+            )
         }
+    }
+}
+
+/**
+ * Nagłówek sekcji na ekranie Profil.
+ */
+@Composable
+private fun ProfileSectionHeader(title: String) {
+    Surface(
+        color = MaterialTheme.colorScheme.primaryContainer,
+        shape = RoundedCornerShape(8.dp),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Text(
+            text = title,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.primary,
+            modifier = Modifier.padding(horizontal = 12.dp, vertical = 6.dp),
+        )
     }
 }
 
@@ -108,8 +142,8 @@ private fun WegePreferenceCard(
 ) {
     Card(
         shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = BackgroundWhite),
-        border = BorderStroke(1.dp, OutlineSubtle),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
@@ -124,12 +158,12 @@ private fun WegePreferenceCard(
                 Text(
                     text = "Dieta wegetariańska (WEGE)",
                     style = MaterialTheme.typography.titleMedium,
-                    color = TextPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
                 Text(
                     text = "Domyślnie filtruj dania bezmięsne na ekranie Start",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TextSecondary,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
 
@@ -137,9 +171,9 @@ private fun WegePreferenceCard(
                 checked = wegePreferred,
                 onCheckedChange = onWegePreferredChange,
                 colors = SwitchDefaults.colors(
-                    checkedThumbColor = BackgroundWhite,
-                    checkedTrackColor = PrimaryGreen,
-                    uncheckedTrackColor = SurfaceHighlightGreen,
+                    checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                    checkedTrackColor = MaterialTheme.colorScheme.primary,
+                    uncheckedTrackColor = MaterialTheme.colorScheme.primaryContainer,
                 ),
             )
         }
@@ -156,8 +190,8 @@ private fun UserAllergensCard(
 ) {
     Card(
         shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = BackgroundWhite),
-        border = BorderStroke(1.dp, OutlineSubtle),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
@@ -168,13 +202,13 @@ private fun UserAllergensCard(
             Text(
                 text = "Moje alergeny",
                 style = MaterialTheme.typography.titleMedium,
-                color = TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
             )
             Spacer(modifier = Modifier.height(4.dp))
             Text(
                 text = "Zaznaczone alergeny wyświetlą ostrzeżenie w szczegółach dania i pozwolą odfiltrować je na liście:",
                 style = MaterialTheme.typography.bodyMedium,
-                color = TextSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             Spacer(modifier = Modifier.height(10.dp))
 
@@ -195,21 +229,70 @@ private fun UserAllergensCard(
                             )
                         },
                         colors = FilterChipDefaults.filterChipColors(
-                            containerColor = BackgroundWhite,
-                            labelColor = TextPrimary,
-                            selectedContainerColor = BackgroundWhite,
+                            containerColor = MaterialTheme.colorScheme.surface,
+                            labelColor = MaterialTheme.colorScheme.onSurface,
+                            selectedContainerColor = MaterialTheme.colorScheme.surface,
                             selectedLabelColor = ErrorRed,
                         ),
                         border = FilterChipDefaults.filterChipBorder(
                             enabled = true,
                             selected = isSelected,
-                            borderColor = OutlineSubtle,
+                            borderColor = MaterialTheme.colorScheme.outline,
                             selectedBorderColor = ErrorRed,
                         ),
                         modifier = Modifier.defaultMinSize(minHeight = 48.dp),
                     )
                 }
             }
+        }
+    }
+}
+
+/**
+ * Karta z przełącznikiem (Switch) włączającym tryb ciemny w całej aplikacji.
+ * Umieszczona pod opcją WEGE i pod kartą alergenów, wyglądowo nawiązująca do opcji WEGE.
+ */
+@Composable
+private fun DarkThemePreferenceCard(
+    darkTheme: Boolean,
+    onDarkThemeChange: (Boolean) -> Unit,
+) {
+    Card(
+        shape = RoundedCornerShape(12.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+        modifier = Modifier.fillMaxWidth(),
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween,
+            modifier = Modifier
+                .fillMaxWidth()
+                .defaultMinSize(minHeight = 56.dp)
+                .padding(horizontal = 14.dp, vertical = 10.dp),
+        ) {
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = "Tryb ciemny (Dark mode)",
+                    style = MaterialTheme.typography.titleMedium,
+                    color = MaterialTheme.colorScheme.onSurface,
+                )
+                Text(
+                    text = "Włącz ciemny motyw interfejsu w całej aplikacji",
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+
+            Switch(
+                checked = darkTheme,
+                onCheckedChange = onDarkThemeChange,
+                colors = SwitchDefaults.colors(
+                    checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                    checkedTrackColor = MaterialTheme.colorScheme.primary,
+                    uncheckedTrackColor = MaterialTheme.colorScheme.primaryContainer,
+                ),
+            )
         }
     }
 }

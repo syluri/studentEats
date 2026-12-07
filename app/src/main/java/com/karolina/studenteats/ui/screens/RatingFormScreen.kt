@@ -43,15 +43,8 @@ import androidx.compose.ui.unit.dp
 import com.karolina.studenteats.ui.icons.AppIcons
 import com.karolina.studenteats.ui.model.AllergenCatalog
 import com.karolina.studenteats.ui.model.MenuRepository
-import com.karolina.studenteats.ui.theme.BackgroundWhite
-import com.karolina.studenteats.ui.theme.ErrorRed
-import com.karolina.studenteats.ui.theme.OnPrimaryWhite
-import com.karolina.studenteats.ui.theme.OutlineSubtle
 import com.karolina.studenteats.ui.theme.PrimaryGreen
 import com.karolina.studenteats.ui.theme.StarAmber
-import com.karolina.studenteats.ui.theme.SurfaceHighlightGreen
-import com.karolina.studenteats.ui.theme.TextPrimary
-import com.karolina.studenteats.ui.theme.TextSecondary
 
 /**
  * Ekran podrzędny E3 – „Formularz oceny”.
@@ -82,7 +75,7 @@ fun RatingFormScreen(
             Text(
                 text = "Nie znaleziono dania do oceny.",
                 style = MaterialTheme.typography.titleMedium,
-                color = TextSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         return
@@ -115,7 +108,7 @@ fun RatingFormScreen(
             Text(
                 text = "Danie",
                 style = MaterialTheme.typography.titleMedium,
-                color = TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
             )
             OutlinedTextField(
                 value = dish.name,
@@ -123,12 +116,12 @@ fun RatingFormScreen(
                 readOnly = true,
                 shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = OutlineSubtle,
-                    unfocusedBorderColor = OutlineSubtle,
-                    focusedContainerColor = SurfaceHighlightGreen,
-                    unfocusedContainerColor = SurfaceHighlightGreen,
-                    focusedTextColor = TextPrimary,
-                    unfocusedTextColor = TextPrimary,
+                    focusedBorderColor = MaterialTheme.colorScheme.outline,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                    focusedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.primaryContainer,
+                    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
                 ),
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -139,7 +132,7 @@ fun RatingFormScreen(
             Text(
                 text = "Twoja ocena (1–5)",
                 style = MaterialTheme.typography.titleMedium,
-                color = TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
             )
             Row(
                 verticalAlignment = Alignment.CenterVertically,
@@ -148,7 +141,7 @@ fun RatingFormScreen(
                 for (starNumber in 1..5) {
                     val isStarFilled = (starNumber <= selectedStars)
                     val starIcon = if (isStarFilled) AppIcons.StarFilled else AppIcons.StarOutline
-                    val starTint = if (isStarFilled) StarAmber else TextSecondary
+                    val starTint = if (isStarFilled) StarAmber else MaterialTheme.colorScheme.onSurfaceVariant
 
                     // Każda gwiazdka ma pole dotykowe co najmniej 48 x 48 dp
                     IconButton(
@@ -171,14 +164,14 @@ fun RatingFormScreen(
                     Icon(
                         painter = painterResource(id = AppIcons.Warning),
                         contentDescription = "Błąd walidacji",
-                        tint = ErrorRed,
+                        tint = MaterialTheme.colorScheme.error,
                         modifier = Modifier.size(18.dp),
                     )
                     Spacer(modifier = Modifier.width(6.dp))
                     Text(
                         text = "Wybierz ocenę od 1 do 5 gwiazdek przed wysłaniem.",
                         style = MaterialTheme.typography.bodyMedium,
-                        color = ErrorRed,
+                        color = MaterialTheme.colorScheme.error,
                     )
                 }
             }
@@ -189,7 +182,7 @@ fun RatingFormScreen(
             Text(
                 text = "Komentarz (opcjonalnie)",
                 style = MaterialTheme.typography.titleMedium,
-                color = TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
             )
             OutlinedTextField(
                 value = commentText,
@@ -197,16 +190,18 @@ fun RatingFormScreen(
                 placeholder = {
                     Text(
                         text = "Podziel się krótką opinią o posiłku...",
-                        color = TextSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 },
                 minLines = 3,
                 shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = PrimaryGreen,
-                    unfocusedBorderColor = OutlineSubtle,
-                    focusedContainerColor = BackgroundWhite,
-                    unfocusedContainerColor = BackgroundWhite,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
                 ),
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -217,7 +212,7 @@ fun RatingFormScreen(
             Text(
                 text = "Dodaj brakujący alergen (opcjonalnie)",
                 style = MaterialTheme.typography.titleMedium,
-                color = TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
             )
             OutlinedTextField(
                 value = missingAllergenText,
@@ -226,21 +221,23 @@ fun RatingFormScreen(
                 placeholder = {
                     Text(
                         text = "np. sezam, orzechy...",
-                        color = TextSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 },
                 supportingText = {
                     Text(
                         text = "Zgłaszaj tylko alergeny, których nie ma w opisie.",
-                        color = TextSecondary,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
                 },
                 shape = RoundedCornerShape(12.dp),
                 colors = OutlinedTextFieldDefaults.colors(
                     focusedBorderColor = PrimaryGreen,
-                    unfocusedBorderColor = OutlineSubtle,
-                    focusedContainerColor = BackgroundWhite,
-                    unfocusedContainerColor = BackgroundWhite,
+                    unfocusedBorderColor = MaterialTheme.colorScheme.outline,
+                    focusedContainerColor = MaterialTheme.colorScheme.surface,
+                    unfocusedContainerColor = MaterialTheme.colorScheme.surface,
+                    focusedTextColor = MaterialTheme.colorScheme.onSurface,
+                    unfocusedTextColor = MaterialTheme.colorScheme.onSurface,
                 ),
                 modifier = Modifier.fillMaxWidth(),
             )
@@ -257,8 +254,8 @@ fun RatingFormScreen(
                         onClick = { missingAllergenText = suggestion },
                         label = { Text(text = suggestion) },
                         colors = SuggestionChipDefaults.suggestionChipColors(
-                            containerColor = SurfaceHighlightGreen,
-                            labelColor = PrimaryGreen,
+                            containerColor = MaterialTheme.colorScheme.primaryContainer,
+                            labelColor = MaterialTheme.colorScheme.primary,
                         ),
                         modifier = Modifier.defaultMinSize(minHeight = 48.dp),
                     )
@@ -284,7 +281,7 @@ fun RatingFormScreen(
             shape = RoundedCornerShape(12.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = OnPrimaryWhite,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
             ),
             modifier = Modifier
                 .fillMaxWidth()
@@ -300,10 +297,10 @@ fun RatingFormScreen(
         OutlinedButton(
             onClick = onCancelClick,
             shape = RoundedCornerShape(12.dp),
-            border = BorderStroke(1.dp, OutlineSubtle),
+            border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
             colors = ButtonDefaults.outlinedButtonColors(
-                containerColor = BackgroundWhite,
-                contentColor = TextPrimary,
+                containerColor = MaterialTheme.colorScheme.surface,
+                contentColor = MaterialTheme.colorScheme.onSurface,
             ),
             modifier = Modifier
                 .fillMaxWidth()

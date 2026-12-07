@@ -43,15 +43,8 @@ import com.karolina.studenteats.ui.model.Dish
 import com.karolina.studenteats.ui.model.DishCategory
 import com.karolina.studenteats.ui.model.MenuRepository
 import com.karolina.studenteats.ui.model.UserReviewItem
-import com.karolina.studenteats.ui.theme.BackgroundWhite
-import com.karolina.studenteats.ui.theme.ErrorRed
-import com.karolina.studenteats.ui.theme.OnPrimaryWhite
-import com.karolina.studenteats.ui.theme.OutlineSubtle
 import com.karolina.studenteats.ui.theme.PrimaryGreen
 import com.karolina.studenteats.ui.theme.StarAmber
-import com.karolina.studenteats.ui.theme.SurfaceHighlightGreen
-import com.karolina.studenteats.ui.theme.TextPrimary
-import com.karolina.studenteats.ui.theme.TextSecondary
 
 /**
  * Ekran podrzędny E2 – „Szczegóły dania”.
@@ -85,7 +78,7 @@ fun DishDetailsScreen(
             Text(
                 text = "Nie znaleziono wybranego dania.",
                 style = MaterialTheme.typography.titleMedium,
-                color = TextSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         return
@@ -132,7 +125,7 @@ fun DishDetailsScreen(
             Text(
                 text = dish.name,
                 style = MaterialTheme.typography.headlineSmall,
-                color = TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.weight(1f),
             )
             Spacer(modifier = Modifier.width(12.dp))
@@ -162,14 +155,14 @@ fun DishDetailsScreen(
                 Text(
                     text = dish.formattedRating,
                     style = MaterialTheme.typography.bodyMedium,
-                    color = TextPrimary,
+                    color = MaterialTheme.colorScheme.onSurface,
                 )
             }
 
             Text(
                 text = "• ${dish.kcal} kcal",
                 style = MaterialTheme.typography.bodyMedium,
-                color = TextSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
 
             if (dish.isWege) {
@@ -194,7 +187,7 @@ fun DishDetailsScreen(
             shape = RoundedCornerShape(12.dp),
             colors = ButtonDefaults.buttonColors(
                 containerColor = MaterialTheme.colorScheme.primary,
-                contentColor = OnPrimaryWhite,
+                contentColor = MaterialTheme.colorScheme.onPrimary,
             ),
             modifier = Modifier
                 .fillMaxWidth()
@@ -215,7 +208,7 @@ fun DishDetailsScreen(
 @Composable
 private fun DishVisualBanner(dish: Dish) {
     Surface(
-        color = SurfaceHighlightGreen,
+        color = MaterialTheme.colorScheme.primaryContainer,
         shape = RoundedCornerShape(14.dp),
         border = BorderStroke(1.dp, PrimaryGreen.copy(alpha = 0.25f)),
         modifier = Modifier
@@ -231,8 +224,8 @@ private fun DishVisualBanner(dish: Dish) {
         ) {
             Surface(
                 shape = CircleShape,
-                color = BackgroundWhite,
-                border = BorderStroke(1.dp, OutlineSubtle),
+                color = MaterialTheme.colorScheme.surface,
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
                 modifier = Modifier.size(56.dp),
             ) {
                 Box(contentAlignment = Alignment.Center) {
@@ -258,7 +251,7 @@ private fun DishVisualBanner(dish: Dish) {
             Text(
                 text = dish.name,
                 style = MaterialTheme.typography.titleMedium,
-                color = TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
                 textAlign = TextAlign.Center,
                 maxLines = 3,
                 overflow = TextOverflow.Ellipsis,
@@ -273,9 +266,9 @@ private fun DishVisualBanner(dish: Dish) {
 @Composable
 private fun MissingDishPhotoCard() {
     Surface(
-        color = BackgroundWhite,
+        color = MaterialTheme.colorScheme.surface,
         shape = RoundedCornerShape(14.dp),
-        border = BorderStroke(1.dp, OutlineSubtle),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         modifier = Modifier
             .fillMaxWidth()
             .height(164.dp),
@@ -289,14 +282,14 @@ private fun MissingDishPhotoCard() {
         ) {
             Surface(
                 shape = CircleShape,
-                color = SurfaceHighlightGreen,
+                color = MaterialTheme.colorScheme.primaryContainer,
                 modifier = Modifier.size(52.dp),
             ) {
                 Box(contentAlignment = Alignment.Center) {
                     Icon(
                         painter = painterResource(id = AppIcons.ImageOff),
                         contentDescription = "Brak zdjęcia dania",
-                        tint = TextSecondary,
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.size(26.dp),
                     )
                 }
@@ -307,7 +300,7 @@ private fun MissingDishPhotoCard() {
             Text(
                 text = "Brak zdjęcia dania",
                 style = MaterialTheme.typography.titleMedium,
-                color = TextSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
@@ -320,8 +313,8 @@ private fun MissingDishPhotoCard() {
 private fun ProfileAllergenWarningCard(conflictingAllergens: List<String>) {
     Card(
         shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = BackgroundWhite),
-        border = BorderStroke(1.5.dp, ErrorRed),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.5.dp, MaterialTheme.colorScheme.error),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Row(
@@ -331,7 +324,7 @@ private fun ProfileAllergenWarningCard(conflictingAllergens: List<String>) {
             Icon(
                 painter = painterResource(id = AppIcons.Warning),
                 contentDescription = "Ostrzeżenie o alergenach z profilu",
-                tint = ErrorRed,
+                tint = MaterialTheme.colorScheme.error,
                 modifier = Modifier.size(22.dp),
             )
             Spacer(modifier = Modifier.width(8.dp))
@@ -339,7 +332,7 @@ private fun ProfileAllergenWarningCard(conflictingAllergens: List<String>) {
                 text = "UWAGA: zawiera ${conflictingAllergens.joinToString(", ")} (z Twoich preferencji)",
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = FontWeight.Bold,
-                color = ErrorRed,
+                color = MaterialTheme.colorScheme.error,
             )
         }
     }
@@ -352,8 +345,8 @@ private fun ProfileAllergenWarningCard(conflictingAllergens: List<String>) {
 private fun IngredientsCard(ingredients: List<String>) {
     Card(
         shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = BackgroundWhite),
-        border = BorderStroke(1.dp, OutlineSubtle),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
@@ -363,12 +356,12 @@ private fun IngredientsCard(ingredients: List<String>) {
             Text(
                 text = "Składniki",
                 style = MaterialTheme.typography.titleMedium,
-                color = TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
             )
             Text(
                 text = ingredients.joinToString(separator = ", "),
                 style = MaterialTheme.typography.bodyMedium,
-                color = TextSecondary,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
@@ -380,13 +373,14 @@ private fun IngredientsCard(ingredients: List<String>) {
 @Composable
 private fun AllergensCard(allergens: List<String>) {
     val hasAllergens = allergens.isNotEmpty()
+    val errorColor = MaterialTheme.colorScheme.error
 
     Card(
         shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = BackgroundWhite),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         border = BorderStroke(
             width = 1.dp,
-            color = if (hasAllergens) ErrorRed else OutlineSubtle,
+            color = if (hasAllergens) errorColor else MaterialTheme.colorScheme.outline,
         ),
         modifier = Modifier.fillMaxWidth(),
     ) {
@@ -399,7 +393,7 @@ private fun AllergensCard(allergens: List<String>) {
                     Icon(
                         painter = painterResource(id = AppIcons.Warning),
                         contentDescription = "Wykaz alergenów",
-                        tint = ErrorRed,
+                        tint = errorColor,
                         modifier = Modifier.size(20.dp),
                     )
                     Spacer(modifier = Modifier.width(6.dp))
@@ -407,7 +401,7 @@ private fun AllergensCard(allergens: List<String>) {
                 Text(
                     text = "Alergeny",
                     style = MaterialTheme.typography.titleMedium,
-                    color = if (hasAllergens) ErrorRed else TextPrimary,
+                    color = if (hasAllergens) errorColor else MaterialTheme.colorScheme.onSurface,
                 )
             }
 
@@ -421,7 +415,7 @@ private fun AllergensCard(allergens: List<String>) {
                 text = allergensDescription,
                 style = MaterialTheme.typography.bodyMedium,
                 fontWeight = if (hasAllergens) FontWeight.SemiBold else FontWeight.Normal,
-                color = if (hasAllergens) ErrorRed else TextSecondary,
+                color = if (hasAllergens) errorColor else MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
     }
@@ -434,8 +428,8 @@ private fun AllergensCard(allergens: List<String>) {
 private fun StudentCommentsCard(comments: List<UserReviewItem>) {
     Card(
         shape = RoundedCornerShape(12.dp),
-        colors = CardDefaults.cardColors(containerColor = BackgroundWhite),
-        border = BorderStroke(1.dp, OutlineSubtle),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
         modifier = Modifier.fillMaxWidth(),
     ) {
         Column(
@@ -445,14 +439,14 @@ private fun StudentCommentsCard(comments: List<UserReviewItem>) {
             Text(
                 text = "Komentarze studentów",
                 style = MaterialTheme.typography.titleMedium,
-                color = TextPrimary,
+                color = MaterialTheme.colorScheme.onSurface,
             )
 
             for (index in comments.indices) {
                 val review = comments[index]
 
                 if (index > 0) {
-                    HorizontalDivider(color = OutlineSubtle, thickness = 1.dp)
+                    HorizontalDivider(color = MaterialTheme.colorScheme.outline, thickness = 1.dp)
                 }
 
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -468,7 +462,7 @@ private fun StudentCommentsCard(comments: List<UserReviewItem>) {
                             text = "${review.userStars}/5 • ${review.dateLabel}",
                             style = MaterialTheme.typography.bodyMedium,
                             fontWeight = FontWeight.SemiBold,
-                            color = TextPrimary,
+                            color = MaterialTheme.colorScheme.onSurface,
                         )
                     }
 
@@ -476,7 +470,7 @@ private fun StudentCommentsCard(comments: List<UserReviewItem>) {
                         Text(
                             text = review.commentPreview,
                             style = MaterialTheme.typography.bodyMedium,
-                            color = TextSecondary,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
