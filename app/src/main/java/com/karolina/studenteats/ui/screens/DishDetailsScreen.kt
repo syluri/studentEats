@@ -1,6 +1,5 @@
 package com.karolina.studenteats.ui.screens
 
-import androidx.annotation.DrawableRes
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -16,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
@@ -35,12 +33,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.karolina.studenteats.ui.icons.AppIcons
-import com.karolina.studenteats.ui.model.Dish
-import com.karolina.studenteats.ui.model.DishCategory
 import com.karolina.studenteats.ui.model.MenuRepository
 import com.karolina.studenteats.ui.model.UserReviewItem
 import com.karolina.studenteats.ui.theme.PrimaryGreen
@@ -104,12 +98,9 @@ fun DishDetailsScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        // 1. Sekcja zdjęcia / banera wizualnego (z obsługą przypadku brzegowego zdjecie == null)
-        if (dish.photo == null) {
-            MissingDishPhotoCard()
-        } else {
-            DishVisualBanner(dish = dish)
-        }
+        // placeholder na zdjęcie
+        MissingDishPhotoCard()
+
 
         // 2. Dodatkowy alert ostrzegawczy, jeśli danie zawiera alergen z profilu użytkownika
         if (conflictingAllergens.isNotEmpty()) {
@@ -204,65 +195,65 @@ fun DishDetailsScreen(
 /**
  * Estetyczny baner wizualny dla dań posiadających przypisany klucz zdjęcia w menu.json.
  * Wyświetla ikonę odpowiadającą kategorii posiłku oraz nazwę kategorii i dania.
+ * I guess do wywalenia - na razie zostawiam zakomentowane
  */
-@Composable
-private fun DishVisualBanner(dish: Dish) {
-    Surface(
-        color = MaterialTheme.colorScheme.primaryContainer,
-        shape = RoundedCornerShape(14.dp),
-        border = BorderStroke(1.dp, PrimaryGreen.copy(alpha = 0.25f)),
-        modifier = Modifier
-            .fillMaxWidth()
-            .defaultMinSize(minHeight = 164.dp),
-    ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 20.dp, vertical = 18.dp),
-        ) {
-            Surface(
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.surface,
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
-                modifier = Modifier.size(56.dp),
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        painter = painterResource(id = getCategoryIconRes(dish.category)),
-                        contentDescription = "Ikona kategorii ${dish.category.jsonValue}",
-                        tint = PrimaryGreen,
-                        modifier = Modifier.size(30.dp),
-                    )
-                }
-            }
+//@Composable
+//private fun DishVisualBanner(dish: Dish) {
+//    Surface(
+//        color = MaterialTheme.colorScheme.primaryContainer,
+//        shape = RoundedCornerShape(14.dp),
+//        border = BorderStroke(1.dp, PrimaryGreen.copy(alpha = 0.25f)),
+//        modifier = Modifier
+//            .fillMaxWidth()
+//            .defaultMinSize(minHeight = 164.dp),
+//    ) {
+//        Column(
+//            horizontalAlignment = Alignment.CenterHorizontally,
+//            verticalArrangement = Arrangement.Center,
+//            modifier = Modifier
+//                .fillMaxWidth()
+//                .padding(horizontal = 20.dp, vertical = 18.dp),
+//        ) {
+//            Surface(
+//                shape = CircleShape,
+//                color = MaterialTheme.colorScheme.surface,
+//                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+//                modifier = Modifier.size(56.dp),
+//            ) {
+//                Box(contentAlignment = Alignment.Center) {
+//                    Icon(
+//                        painter = painterResource(id = getCategoryIconRes(dish.category)),
+//                        contentDescription = "Ikona kategorii ${dish.category.jsonValue}",
+//                        tint = PrimaryGreen,
+//                        modifier = Modifier.size(30.dp),
+//                    )
+//                }
+//            }
+//
+//            Spacer(modifier = Modifier.height(10.dp))
+//
+//            Text(
+//                text = dish.category.title,
+//                style = MaterialTheme.typography.labelMedium,
+//                color = PrimaryGreen,
+//            )
+//
+//            Spacer(modifier = Modifier.height(4.dp))
+//
+//            Text(
+//                text = dish.name,
+//                style = MaterialTheme.typography.titleMedium,
+//                color = MaterialTheme.colorScheme.onSurface,
+//                textAlign = TextAlign.Center,
+//                maxLines = 3,
+//                overflow = TextOverflow.Ellipsis,
+//            )
+//        }
+//    }
+//}
 
-            Spacer(modifier = Modifier.height(10.dp))
 
-            Text(
-                text = dish.category.title,
-                style = MaterialTheme.typography.labelMedium,
-                color = PrimaryGreen,
-            )
-
-            Spacer(modifier = Modifier.height(4.dp))
-
-            Text(
-                text = dish.name,
-                style = MaterialTheme.typography.titleMedium,
-                color = MaterialTheme.colorScheme.onSurface,
-                textAlign = TextAlign.Center,
-                maxLines = 3,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
-    }
-}
-
-/**
- * Karta zastępcza wyświetlana w sytuacji, gdy w pliku menu.json pole "zdjecie" ma wartość null.
- */
+/** mock karta */
 @Composable
 private fun MissingDishPhotoCard() {
     Surface(
@@ -273,32 +264,9 @@ private fun MissingDishPhotoCard() {
             .fillMaxWidth()
             .height(164.dp),
     ) {
-        Column(
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.Center,
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-        ) {
-            Surface(
-                shape = CircleShape,
-                color = MaterialTheme.colorScheme.primaryContainer,
-                modifier = Modifier.size(52.dp),
-            ) {
-                Box(contentAlignment = Alignment.Center) {
-                    Icon(
-                        painter = painterResource(id = AppIcons.ImageOff),
-                        contentDescription = "Brak zdjęcia dania",
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.size(26.dp),
-                    )
-                }
-            }
-
-            Spacer(modifier = Modifier.height(10.dp))
-
+        Box(contentAlignment = Alignment.Center) {
             Text(
-                text = "Brak zdjęcia dania",
+                text = "Brak zdjęcia",
                 style = MaterialTheme.typography.titleMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
@@ -481,13 +449,14 @@ private fun StudentCommentsCard(comments: List<UserReviewItem>) {
 
 /**
  * Dobiera odpowiednią ikonę z zasobów drawable dla danej kategorii posiłku.
+ * tez do wywalenia - moze kiedys sie to przyda przy dodawaniu wiekszej ilosci dan
  */
-@DrawableRes
-private fun getCategoryIconRes(category: DishCategory): Int {
-    return when (category) {
-        DishCategory.SOUPS -> AppIcons.SoupBowl
-        DishCategory.MAIN_COURSES -> AppIcons.Restaurant
-        DishCategory.DESSERTS -> AppIcons.Dessert
-        DishCategory.DRINKS -> AppIcons.DrinkCup
-    }
-}
+//@DrawableRes
+//private fun getCategoryIconRes(category: DishCategory): Int {
+//    return when (category) {
+//        DishCategory.SOUPS -> AppIcons.SoupBowl
+//        DishCategory.MAIN_COURSES -> AppIcons.Restaurant
+//        DishCategory.DESSERTS -> AppIcons.Dessert
+//        DishCategory.DRINKS -> AppIcons.DrinkCup
+//    }
+//}
