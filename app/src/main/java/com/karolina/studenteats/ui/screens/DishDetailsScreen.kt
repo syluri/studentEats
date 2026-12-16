@@ -1,6 +1,7 @@
 package com.karolina.studenteats.ui.screens
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -30,6 +31,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
@@ -86,6 +88,17 @@ fun DishDetailsScreen(
         }
     }
 
+    // Dynamicznie wyszukujemy identyfikator zasobu zdjęcia z folderu res/drawable po nazwie z pliku JSON
+    val imageResId = remember(dish.photo) {
+        if (dish.photo.isNullOrBlank()) 0 else {
+            context.resources.getIdentifier(
+                dish.photo,
+                "drawable",
+                context.packageName,
+            )
+        }
+    }
+
     // Pobieramy komentarze (opinie użytkownika + przykładowe komentarze innych studentów)
     val dishComments = remember(dish, userReviews) {
         MenuRepository.getSampleCommentsForDish(dish, userReviews)
@@ -98,8 +111,25 @@ fun DishDetailsScreen(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        // placeholder na zdjęcie
-        MissingDishPhotoCard()
+        // 1. Sekcja zdjęcia (wyświetla wklejone zdjęcie z drawable lub kartę zastępczą dla braku zdjęcia)
+        if (imageResId != 0) {
+            Card(
+                shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(200.dp),
+            ) {
+                Image(
+                    painter = painterResource(id = imageResId),
+                    contentDescription = "Zdjęcie ${dish.name}",
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+        } else {
+            MissingDishPhotoCard()
+        }
 
 
         // 2. Dodatkowy alert ostrzegawczy, jeśli danie zawiera alergen z profilu użytkownika
